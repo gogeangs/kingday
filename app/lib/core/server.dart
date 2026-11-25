@@ -66,6 +66,12 @@ class Server {
 
   Future<void> _store() => _prefs.setString(sbAuthKey, jsonEncode(auth?.toJson()));
 
+  /// 계정 삭제 뒤: 이 기기에 남은 로그인 토큰을 지움 (다음 접속 때 새 게스트 계정)
+  Future<void> forget() async {
+    auth = null;
+    await _prefs.remove(sbAuthKey);
+  }
+
   /// 받은 토큰 저장 (구글 로그인 뒤 등 바깥에서 받은 토큰도 여기로)
   Future<SbAuth> setSession(Map<String, dynamic> j) async {
     final user = j['user'];

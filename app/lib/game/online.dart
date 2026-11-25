@@ -588,6 +588,23 @@ class Online {
     }
   }
 
+  /// 계정 삭제 (설정 → 계정 삭제 · App Store 5.1.1(v)) — 서버 kd_delete_account 가 계정과 연결된 기록을 모두 지움.
+  /// 'ok' · 'auth'(인터넷·계정 없음) · 'fail'
+  Future<String> deleteAccount() async {
+    if (!on) return 'auth';
+    try {
+      final r = await rpc('kd_delete_account', {});
+      if (r != 'ok') return r == 'no_auth' ? 'auth' : 'fail';
+      await sv!.forget();
+      acct = null;
+      acctRev.value++;
+      return 'ok';
+    } catch (e) {
+      debugPrint('deleteAccount: $e');
+      return 'fail';
+    }
+  }
+
   num cloudAt = 0;
   bool _cloudBusy = false;
 
