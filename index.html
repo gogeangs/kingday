@@ -24334,6 +24334,14 @@ function settingsSheet(step) {
  <div class="sec">진동</div><button class="tglrow" id="setVib" role="switch" aria-checked="${S.vib !== false}"><span><b>진동</b><small>보상·보스 처치 때 (안드로이드)</small></span><em>${S.vib === false ? '꺼짐' : '켜짐'}</em><i class="tgl${S.vib === false ? '' : ' on'}"></i></button>
  <div class="sec">화면</div><button class="tglrow" id="setFx" role="switch" aria-checked="${!!S.lowFx}"><span><b>효과 줄이기</b><small>눈 내리기 같은 화면 효과를 끄기</small></span><em>${S.lowFx ? '켜짐' : '꺼짐'}</em><i class="tgl${S.lowFx ? ' on' : ''}"></i></button>
  <div class="sec">문의 <small>결제·버그·계정 · 답은 우편함으로</small></div><div class="btns"><button class="buy ghost" id="setInq">문의하기</button><button class="buy ghost" id="setInqMine">내 문의</button></div>
+ ${
+   sbOn()
+     ? `<div class="sec">계정 삭제 <small>서버 기록까지 모두 지우기</small></div>` +
+       (step === 'del'
+         ? `<p class="note" style="color:#ffb3bd">계정을 지우면 서버에 있는 계정, 연결한 구글·애플 로그인, 클라우드 저장, 랭킹·명예의 전당 기록, 우편함, 문의 내역이 모두 지워져요. 이 기기의 게임 진행도 처음부터 다시 시작해요. 되돌릴 수 없어요.</p><div class="btns"><button class="buy ghost" id="setDelNo">취소</button><button class="buy danger" id="setDelYes">계정 삭제</button></div>`
+         : `<div class="btns"><button class="buy danger" id="setDel">계정 삭제</button></div>`)
+     : ''
+ }
  <div class="sec">처음부터 다시 하기</div>
  ${
    step === 'reset'
@@ -24382,6 +24390,27 @@ function settingsSheet(step) {
       toast('저장 코드가 올바르지 않아요');
     }
   };
+  // 계정 삭제 (App Store 5.1.1(v)) — 서버 kd_delete_account 가 계정과 연결된 기록을 모두 지움
+  if ($('setDel')) $('setDel').onclick = () => settingsSheet('del');
+  if ($('setDelNo')) $('setDelNo').onclick = () => settingsSheet();
+  if ($('setDelYes'))
+    $('setDelYes').onclick = async () => {
+      $('setDelYes').disabled = true;
+      let r = null;
+      try {
+        r = await sbRpc('kd_delete_account', {});
+      } catch (e) {}
+      if (r !== 'ok') {
+        $('setDelYes').disabled = false;
+        return toast('계정을 지우지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요');
+      }
+      noSave = true;
+      try {
+        localStorage.removeItem('kd-sb');
+        localStorage.removeItem(KEY);
+      } catch (e) {}
+      location.reload();
+    };
   if (step === 'reset') {
     $('setNo').onclick = () => settingsSheet();
     $('setYes').onclick = () => {

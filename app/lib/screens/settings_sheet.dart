@@ -54,6 +54,9 @@ class _Settings extends StatefulWidget {
 class _SettingsState extends State<_Settings> {
   bool _reset = false;
 
+  /// 계정 삭제: 0 버튼 · 1 확인 · 2 지우는 중
+  int _del = 0;
+
   GameController get g => widget.g;
 
   /// 켬/끔 한 줄: 왼쪽 이름·설명, 오른쪽 스위치 + 「켜짐」/「꺼짐」 (대표님 제보 10-27 — 「진동 켜기」가 상태인지 할 일인지 헷갈림)
@@ -123,6 +126,41 @@ class _SettingsState extends State<_Settings> {
           const SizedBox(width: 8),
           Expanded(child: KdBuy(kind: BuyKind.ghost, minWidth: 0, text: '내 문의', onTap: () => g.chainSheet(widget.sheetCtx, () => openInquiryMine(g)))),
         ]),
+        // 계정 삭제 (App Store 5.1.1(v): 계정을 만들 수 있으면 앱 안에서 지울 수도 있어야 함)
+        if (g.online.on) ...[
+          const KdSec('계정 삭제', small: '서버 기록까지 모두 지우기'),
+          if (_del == 1) ...[
+            Text('계정을 지우면 서버에 있는 계정, 연결한 구글·애플 로그인, 클라우드 저장, 랭킹·명예의 전당 기록, 우편함, 문의 내역이 모두 지워져요. 이 기기의 게임 진행도 처음부터 다시 시작해요. 되돌릴 수 없어요.',
+                style: KdText.body(12.5, color: const Color(0xFFFFB3BD))),
+            Row(children: [
+              Expanded(child: KdBuy(kind: BuyKind.ghost, minWidth: 0, text: '취소', onTap: () => setState(() => _del = 0))),
+              const SizedBox(width: 8),
+              Expanded(
+                child: KdBuy(
+                  kind: BuyKind.danger,
+                  minWidth: 0,
+                  text: '계정 삭제',
+                  onTap: () async {
+                    setState(() => _del = 2);
+                    final r = await g.online.deleteAccount();
+                    if (!mounted) return;
+                    if (r != 'ok') {
+                      setState(() => _del = 1);
+                      g.toast(r == 'auth' ? '인터넷에 연결된 뒤 다시 해 주세요' : '계정을 지우지 못했어요. 잠시 뒤에 다시 해 주세요');
+                      return;
+                    }
+                    Navigator.of(widget.sheetCtx).pop();
+                    g.toast('계정을 지웠어요. 처음부터 다시 시작해요');
+                    g.resetAll();
+                  },
+                ),
+              ),
+            ]),
+          ] else if (_del == 2)
+            Text('계정을 지우는 중…', style: KdText.body(12.5, color: KdColors.muted))
+          else
+            Row(children: [Expanded(child: KdBuy(kind: BuyKind.danger, minWidth: 0, text: '계정 삭제', onTap: () => setState(() => _del = 1)))]),
+        ],
         const KdSec('처음부터 다시 하기'),
         if (_reset) ...[
           Text('정말 지울까요? 영지, 장비, 동료, 마을, 황금 이삭, 구매 기록이 모두 사라지고 되돌릴 수 없어요.',
