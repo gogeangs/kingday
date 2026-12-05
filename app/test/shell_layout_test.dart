@@ -276,7 +276,7 @@ void main() {
           if (!g.calc.owned(id)) continue;
           compSheet(g, id);
           await frames();
-          expect(find.text('레벨업'), findsWidgets);
+          expect(find.byKey(const ValueKey('cdLv')), findsOneWidget);
           await closeTop();
         }
         if (g.calc.jobMembers('miner').length > 1) {
