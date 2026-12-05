@@ -19,6 +19,7 @@ import '../battle/sim.dart';
 import '../core/actions.dart';
 import '../core/attendance.dart';
 import '../core/bond.dart';
+import '../core/boss_ready.dart';
 import '../core/calc.dart';
 import '../core/challenge.dart';
 import '../core/data.dart';
@@ -34,6 +35,7 @@ import '../core/village.dart';
 import '../core/web_data.g.dart' show wEnding2, wP2free, wRankimg;
 import '../core/worldmap.dart';
 import '../screens/attend_sheet.dart';
+import '../screens/battle_ui.dart';
 import '../screens/challenge_sheet.dart';
 import '../screens/event_sheet.dart';
 import '../screens/retire_sheet.dart';
@@ -47,6 +49,7 @@ import 'feel.dart';
 import 'online.dart';
 
 part 'controller_ads.dart';
+part 'controller_battleui.dart';
 part 'controller_bond.dart';
 part 'controller_capital.dart';
 part 'controller_challenge.dart';
@@ -170,6 +173,7 @@ class GameController extends ChangeNotifier {
 
   void setTab(GameTab? t) {
     if (t == tab) t = null;
+    _pwrTab(tab, t); // 전투 D: 탭을 열 때 화력을 찍어 두고 전투로 돌아오면 비교
     if (t == GameTab.pt) dotSeen();
     if (t == GameTab.vl) state.raw['workDot'] = calc.today();
     tab = t;
@@ -546,6 +550,7 @@ class GameController extends ChangeNotifier {
       calc.pfCheck();
       chCheck();
       _evTick(); // 정기 이벤트: 날이 바뀌면 크리스마스 선물·눈송이 사라짐 알림 (웹 evHud)
+      _pwrTick(); // 전투 D: 강화 직후 화력 알림
       _nwFlush();
       // 하루가 바뀌면 원정 일지 시즌·마감 알림 확인 (웹 attHud 의 날짜 바뀜)
       final t = calc.today();

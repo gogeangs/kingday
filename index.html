@@ -8280,6 +8280,78 @@ img.evyutic,
 body.mgon {
   overflow: hidden;
 }
+
+/* ---------- 전투 화면 개선 A~D (claude/PROTO_BATTLE_UI.md · 0.0.12) ---------- */
+.pipw { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.stagepill .wvtx { font-size: 10.5px; color: #e8d9b0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wrapboss .stagepill { display: none !important; }
+.readyln, .bossnum {
+  pointer-events: none; max-width: min(360px, 96%); font-size: 12px; line-height: 1.35; color: #f3e6c4;
+  background: rgba(10, 14, 26, 0.78); border: 1px solid rgba(255, 201, 74, 0.35); border-radius: 999px;
+  padding: 3px 10px; text-align: center; font-variant-numeric: tabular-nums; border-radius: 12px;
+}
+.readyln b, .bossnum b { color: #ffd34a; font-weight: 700; }
+.readyln s, .pwrcard s { opacity: 0.6; }
+.bossnum { border-color: rgba(255, 107, 125, 0.55); font-size: 12.5px; }
+.bossbar { width: min(360px, 96%) !important; }
+.bossbar .track { height: 16px; }
+.bossbar .ghost { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 236, 200, 0.55); width: 100%; }
+.bossbar .fill { position: relative; }
+.bossbar #bosst {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px;
+  background: radial-gradient(#1a0c14 58%, transparent 60%), conic-gradient(#ffd6dc calc(var(--p, 100) * 1%), rgba(255, 255, 255, 0.14) 0);
+}
+body.bossOn .hud .gempill, body.bossOn .hud .goldpill { opacity: 0.28; transition: opacity 0.3s; }
+.bigwarn {
+  pointer-events: none; font-size: 13px; font-weight: 700; color: #fff3e0; text-align: center; line-height: 1.35;
+  background: rgba(60, 20, 0, 0.88); border: 2px solid #ff9a3a; border-radius: 12px; padding: 5px 12px;
+  box-shadow: 0 0 14px rgba(255, 140, 40, 0.55); max-width: min(340px, 94%);
+}
+.bigwarn small { display: block; font-weight: 400; font-size: 12px; color: #ffd9b0; }
+.pcard.now .pic { border-color: #ff9a3a !important; box-shadow: 0 0 10px #ff9a3a; }
+.pcard .skp {
+  position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); z-index: 2; pointer-events: none;
+  font-size: 12px; font-weight: 700; line-height: 14px; padding: 0 4px; border-radius: 6px;
+  background: rgba(10, 14, 26, 0.85); color: #f3e6c4; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.pcard.ready .skp { background: #ffc94a; color: #2a1a00; }
+.pcard.now .skp { background: #ff9a3a; color: #2a0f00; }
+.ovbottom { align-items: flex-end; }
+.ovstack { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ovstack .prow { flex: 0 0 auto; }
+.ovbottom .guide { align-self: flex-start; max-width: 100%; animation: none; }
+.ovbottom .guide .gtx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sayln {
+  align-self: flex-start; max-width: 100%; font-size: 12.5px; line-height: 1.35; color: #fff;
+  background: rgba(10, 14, 26, 0.88); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 10px; padding: 4px 9px;
+}
+.sayln b { color: #ffd34a; margin-right: 5px; }
+.qbtns .qbtn.auto, .qbtns #speedBtn {
+  width: 64px; height: 36px; border-radius: 12px; grid-auto-flow: column; gap: 2px;
+  background: radial-gradient(circle at 50% 35%, #3a2a12, #16110a) !important; border: 2px solid #c9952a !important;
+}
+.qbtns .qbtn.auto.on { background: radial-gradient(circle at 50% 35%, #ffd66b, #c98a10) !important; }
+.qbtns .qbtn.auto.on small { color: var(--gold-ink); }
+.qbtns .qbtn.auto img, .qbtns #speedBtn img { width: 22px; height: 22px; }
+.qbtns .qbtn.auto small, .qbtns #speedBtn small { position: static; transform: none; background: none; padding: 0; font-size: 11px; letter-spacing: -0.02em; white-space: nowrap; }
+.pwrcard {
+  position: absolute; left: 8px; top: 64px; z-index: 6; max-width: min(250px, 62%); text-align: left; cursor: pointer;
+  background: linear-gradient(rgba(60, 44, 10, 0.95), rgba(30, 22, 6, 0.95)); border: 1.5px solid #ffc94a; border-radius: 12px;
+  padding: 7px 10px; color: #fff3d6; font: inherit; font-size: 12px; line-height: 1.4; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  animation: pwrin 0.25s ease-out;
+}
+.pwrcard .pb { display: block; font-family: var(--f-display); font-size: 18px; color: #ffd34a; }
+.pwrcard .pr { display: block; color: #e8d9b0; }
+@keyframes pwrin { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .pwrcard { animation: none; } }
+.blsheet .blbar { position: relative; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin: 4px 0 2px; }
+.blsheet .blbar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#ff8a98, #e0344c); }
+.blsheet .blup { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; margin-top: 6px; background: var(--panel2); }
+.blsheet .blup > div { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.blsheet .blup small { color: var(--muted); font-size: 11.5px; }
+.blsheet .blup b.g { color: #ffd34a; }
+.blsheet .blauto { display: flex; align-items: center; gap: 6px; justify-content: center; font-size: 12.5px; margin-top: 8px; }
+.blsheet .blauto input { width: 20px; height: 20px; }
 </style>
 </head>
 <body>
@@ -8301,11 +8373,16 @@ body.mgon {
       <button class="mailbtn attfab" id="attBtn" aria-label="피트의 출석부" data-l="출석" hidden><img src="assets/ui/ic_attend.png" alt="" onerror="this.outerHTML='<span>📅</span>'"><i class="dot" id="attDot" hidden></i></button>
     </div>
     <div class="pgshade" id="pgShade" hidden></div>
-    <div class="ovtop"><div class="toprow"><div class="stagepill"><div class="sth"><b id="stLabel">1-1 에르단 평원</b><small id="stRegion">개울 마을</small></div><div class="pips" id="pips"></div></div><button class="chx" id="chExit" hidden>나가기</button><button class="chx nx" id="chNext" hidden>다음 층 ▶</button><button class="guide" id="guide" hidden></button></div>
-    <div class="bossbar" id="bossbar" hidden><img id="bossFace" class="bossface" alt="" hidden><div class="bb"><div class="bbtop"><span class="btag" id="bossTag">성주</span><span id="bossName">보스</span><span id="bosst">30초</span></div><div class="track"><div class="fill" id="bossfill"></div><span id="bossHp"></span></div><div class="tline"><i id="bossTime"></i></div></div></div>
+    <div class="ovtop"><div class="toprow"><div class="stagepill"><div class="sth"><b id="stLabel">1-1 에르단 평원</b><small id="stRegion">개울 마을</small></div><div class="pipw"><div class="pips" id="pips"></div><small class="wvtx" id="waveTx"></small></div></div><button class="chx" id="chExit" hidden>나가기</button><button class="chx nx" id="chNext" hidden>다음 층 ▶</button></div>
+    <div class="bossbar" id="bossbar" hidden><img id="bossFace" class="bossface" alt="" hidden><div class="bb"><div class="bbtop"><span class="btag" id="bossTag">성주</span><span id="bossName">보스</span><span id="bosst">30초</span></div><div class="track"><div class="ghost" id="bossGhost"></div><div class="fill" id="bossfill"></div><span id="bossHp"></span></div><div class="tline"><i id="bossTime"></i></div></div></div>
+    <div class="bossnum" id="bossNum" hidden></div>
+    <div class="readyln" id="readyLn" hidden></div>
+    <div class="bigwarn" id="bigWarn" hidden></div>
     <div class="buffs" id="buffs"></div></div>
+    <button class="pwrcard" id="pwrCard" hidden aria-label="화력 알림 닫기"></button>
     <div class="ovbottom">
-      <div class="prow" id="partyRow"></div>
+      <div class="ovstack"><div class="sayln" id="sayLn" hidden></div><button class="guide" id="guide" hidden></button>
+      <div class="prow" id="partyRow"></div></div>
       <div class="qbtns">
         <button class="qbtn" id="quickBox" aria-label="성유물 상자 열기"><img src="assets/ui/relic_chest.png" alt="" onerror="this.replaceWith(document.createTextNode('상자'))"><small id="quickCost">20</small></button>
         <button class="qbtn auto imgb" id="autoBtn" aria-label="스킬 자동 사용"><img src="assets/ui/btn_auto.png" alt="" onerror="this.replaceWith('AUTO')"><small>자동</small></button>
@@ -14742,10 +14819,14 @@ function renderAll() {
   renderRetire();
   renderMapInfo();
   const boss = mons.some(m => m.boss);
-  if (!inCh)
+  if (!inCh) {
     $('pips').innerHTML =
       Array.from({ length: 10 }, (_, i) => `<i class="pip${i < S.wave ? ' on' : ''}"></i>`).join('') +
       (S.stage > LAND ? '' : `<i class="pip boss${boss ? ' on' : ''}" aria-label="보스"></i>`);
+    /* 전투 A-1: 「웨이브 7/10 · 다음 성주」 (사냥터는 성주 없음 · 강해질 때까지 기다리면 「성주 대기」) */
+    $('waveTx').textContent =
+      S.stage > LAND ? '사냥터' : boss ? '' : `웨이브 ${Math.min(10, S.wave + 1)}/10 · ${S.wave >= 9 && bossHold(fightSt()) ? '성주 대기' : '다음 성주'}`;
+  } else $('waveTx').textContent = '';
   /* 버프가 3개 이상이면 이름은 빼고 그림 + 남은 시간만 (한 줄로, UX 점검 9) */
   const now = Date.now(),
     BF = [
@@ -14832,6 +14913,7 @@ function setTab(t) {
   }, 0);
   if (t === 'pt') dotSeen();
   if (t !== 'sh') misOpen = false;
+  pwrTab(curTab, t); /* 전투 D: 탭을 열 때 화력을 찍어 두고 전투로 돌아오면 비교 */
   curTab = t;
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.t === (t === 'sh' ? 'vl' : t))); /* 피트의 가게는 마을 안 */
   ['eq', 'pt', 'up', 'vl', 'mp', 'sh'].forEach(x => ($('p-' + x).hidden = x !== t));
@@ -15026,7 +15108,7 @@ function renderPartyRow() {
     $('partyRow').innerHTML = [...ids, ...Array(Math.max(0, 5 - ids.length)).fill('')]
       .map(id =>
         id
-          ? `<button class="pcard" id="pc-${id}" aria-label="${COMP[id].n}"><span class="pw"><span class="ring" id="prg-${id}"></span><span class="pic"><canvas id="pcv-${id}"></canvas></span>${SKIMG[id] ? `<img class="skic" src="assets/skills/skill_${id}.png" alt="">` : ''}<b class="tap">탭!</b></span><span class="hp"><i id="php-${id}"></i></span></button>`
+          ? `<button class="pcard" id="pc-${id}" aria-label="${COMP[id].n}"><span class="pw"><span class="ring" id="prg-${id}"></span><span class="pic"><canvas id="pcv-${id}"></canvas></span>${SKIMG[id] ? `<img class="skic" src="assets/skills/skill_${id}.png" alt="">` : ''}<b class="tap">탭!</b><i class="skp" id="skp-${id}"></i></span><span class="hp"><i id="php-${id}"></i></span></button>`
           : `<span class="pcard empty"><span class="pic"></span><span class="hp"></span></span>`
       )
       .join('');
@@ -15046,8 +15128,17 @@ function renderPartyRow() {
       c.classList.toggle('ready', skFull(id));
       c.classList.toggle('manual', S.autoSkill === false);
     }
-    const g = $('prg-' + id);
-    if (g) g.style.setProperty('--g', Math.min(100, ((p.sg || 0) / SKILLS[id].need) * 100).toFixed(0));
+    const g = $('prg-' + id),
+      pct = Math.min(100, ((p.sg || 0) / SKILLS[id].need) * 100);
+    if (g) g.style.setProperty('--g', pct.toFixed(0));
+    /* 전투 A-8 · B-5: 찬 정도 % · 다 차면 「준비」 · 성주 큰 공격 앞이면 막을 스킬에 「지금!」 */
+    const now = !!bigW && DEF_SK.includes(id) && !p.down,
+      sp = $('skp-' + id);
+    if (c) c.classList.toggle('now', now);
+    if (sp) {
+      const tx = p.down ? '' : now ? '지금!' : skFull(id) ? '준비' : Math.floor(pct) + '%';
+      if (sp.textContent !== tx) sp.textContent = tx;
+    }
   });
 }
 /* 얼굴 확대 그림 (초상화 줄, 상단 바) */
@@ -15256,6 +15347,308 @@ let gobT = 150 + Math.random() * 120,
 function say(who, txt) {
   /* 「⚠ 성주 출현!」 띠가 떠 있으면 띠가 사라진 뒤에 말풍선이 보이게 (글자가 겹치지 않게) */
   quip = { who, txt, t: 3.2 + (warn ? Math.max(0, warn.t) : 0) };
+  /* 전투 B-6: 성주전 동안은 말풍선을 그리지 않고 스킬 줄 위 대사 칸에 (시간·순서는 그대로 — 전투 진행이 웹·앱 같게) */
+  if (!CH && mons.some(m => m.boss && !m.dead && m.hp > 0)) {
+    quip.ln = 1;
+    sayLn = { who, txt, t: 3.2 };
+    hudSay();
+  }
+}
+/* ---------- 전투 화면 개선 A~D (claude/PROTO_BATTLE_UI.md · 0.0.12) ----------
+   성주 준비도 줄(A-7)·성주전 예상 처치(B-2)·졌을 때 창(C)·화력 알림(D)이 모두 bossReady() 하나로 계산 (전투 공식·재화는 그대로).
+   저장 S.bossLoss[영지] = { n: 같은 성주에게 진 횟수, k: 실제로 넣은 피해 ÷ 예상 피해(0.2~2) } — 그 성주를 잡으면 지움 · S.bossAuto(강해지면 자동으로 다시 도전, 기본 켬) */
+function blS(st) {
+  const e = S.bossLoss && typeof S.bossLoss === 'object' && !Array.isArray(S.bossLoss) ? S.bossLoss[st] : null;
+  if (!e || typeof e !== 'object') return null;
+  const k = +e.k;
+  return { n: Math.max(0, Math.floor(+e.n || 0)), k: k >= 0.2 && k <= 2 ? k : 1 };
+}
+/* 원정대 예상 초당 피해 (방치 골드와 같은 식) */
+const partyDps = () =>
+  members().reduce((a, id) => {
+    const t = stats(id);
+    return a + t.atk * t.aps * critE(t);
+  }, 0);
+/* 성주 준비도: 예상 초당 피해(진 적이 있으면 그때 잰 비율 k 를 곱함) · 성주 체력 · 제한 시간 · 예상 처치 시간 · 필요 배수 */
+function bossReady(st) {
+  st = st || fightSt();
+  const e = blS(st),
+    k = e ? e.k : 1,
+    dps = partyDps() * k,
+    hp = monHp(st, true),
+    lim = bossLim(st),
+    eta = dps > 0 ? hp / dps : Infinity;
+  return { st, dps, k, hp, lim, eta, need: eta / lim };
+}
+/* 같은 성주에게 두 번 이상 졌고 「강해지면 자동으로 다시 도전」이 켜져 있으면, 예상 처치 시간이 제한 시간보다 짧아질 때까지 성주 앞 웨이브에서 기다림 */
+let bossGoNow = false; /* 「바로 다시 도전」 (저장 안 함) */
+function bossHold(st) {
+  if (bossGoNow || CH || S.bossAuto === false || st > LAND) return false;
+  const e = blS(st);
+  if (!e || e.n < 2) return false;
+  const r = bossReady(st);
+  return !(r.eta < r.lim);
+}
+const etaTx = t => (isFinite(t) && t < 5999 ? mmss(t) : '99:59+');
+/* 성주를 놓쳤을 때 기록 (resetFight 에서): 횟수 +1 · 이번 판에 실제로 넣은 피해로 k 를 다시 잼 */
+function bossLossRec(bm) {
+  const st = fightSt(),
+    lim = bossLim(st),
+    el = Math.max(0, lim - Math.max(0, bossT)),
+    dealt = Math.max(0, bm.max - Math.max(0, bm.hp)),
+    raw = partyDps(),
+    e = blS(st) || { n: 0, k: 1 };
+  e.n++;
+  if (el >= 3 && raw > 0 && dealt > 0) e.k = Math.min(2, Math.max(0.2, dealt / (raw * el)));
+  if (!S.bossLoss || typeof S.bossLoss !== 'object' || Array.isArray(S.bossLoss)) S.bossLoss = {};
+  S.bossLoss[st] = { n: e.n, k: e.k };
+  return { st, n: e.n, left: Math.max(0, bm.hp) / bm.max, first: bossDown[0] || null };
+}
+/* 이번 성주전 동료별 피해 (B-7, 화면에만) · 먼저 쓰러진 동료 (C-3) */
+let hitBy = '',
+  bossDmg = {},
+  bossDown = [],
+  sayLn = null,
+  bigW = null,
+  ghostW = 1,
+  hudT = 0;
+function hudSay() {
+  const el = $('sayLn');
+  if (!el) return;
+  if (!sayLn) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  const nm = sayLn.who === 'k' ? '카엘' : sayLn.who === 'q' ? '루미나르' : (COMP[sayLn.who] && COMP[sayLn.who].n) || sayLn.who;
+  el.innerHTML = `<b>${esc(nm)}</b>${esc(sayLn.txt)}`;
+}
+/* 성주 큰 공격 2초 전 경고 (B-4): 봉인의 파동 · 눈사람 대장 기술 — 막을 수 있는 동료 스킬 */
+const DEF_SK = ['bron', 'brida', 'deokbae', 'bao', 'gordon'];
+function bigWarnOn(n, t) {
+  bigW = { n, t };
+  const ok = members().filter(id => DEF_SK.includes(id) && P[id] && !P[id].down);
+  const el = $('bigWarn');
+  el.innerHTML = `⚠ ${esc(n)} · ${Math.ceil(t)}초 뒤<small>${ok.length ? '막기: ' + ok.map(id => COMP[id].n + ' 「' + SKILLS[id].n + '」').join(' · ') : '막을 수 있는 스킬: 브론·브리다·덕배·바오·고든'}</small>`;
+  el.hidden = false;
+}
+/* 화면 숫자 (0.25초마다): 준비도 줄 · 성주전 예상 처치 · 잔상 막대 · 시간 원 · 경고 · 대사 칸 · 화력 알림 */
+function hudTick(dt) {
+  if (bigW) {
+    bigW.t -= dt;
+    if (bigW.t <= 0) {
+      bigW = null;
+      $('bigWarn').hidden = true;
+    }
+  }
+  if (sayLn) {
+    sayLn.t -= dt;
+    if (sayLn.t <= 0) {
+      sayLn = null;
+      hudSay();
+    }
+  }
+  const bm = !CH ? mons.find(m => m.boss && !m.dead && m.hp > 0) : null,
+    on = !!mons.find(m => m.boss && !m.dead);
+  if (bm) for (const id of members()) if (P[id] && P[id].down && !bossDown.includes(id)) bossDown.push(id); /* C-3 먼저 쓰러진 동료 */
+  /* 잔상: 방금 깎인 부분은 옅게 남았다가 천천히 따라감 */
+  {
+    const bs = mons.filter(m => m.boss);
+    const f = bs.length ? bs.reduce((a, m) => a + Math.max(0, m.hp), 0) / bs.reduce((a, m) => a + m.max, 0) : 1;
+    ghostW = bs.length ? Math.max(f, Math.min(ghostW, 1) - dt * 0.35) : 1;
+    $('bossGhost').style.width = (ghostW * 100).toFixed(1) + '%';
+  }
+  document.body.classList.toggle('bossOn', on && !CH);
+  $('wrap').classList.toggle('wrapboss', on && !CH);
+  hudT -= dt;
+  if (hudT > 0) return;
+  hudT = 0.25;
+  {
+    const lim = CH ? CH.lim : bossLim(fightSt());
+    $('bosst').style.setProperty('--p', Math.max(0, Math.min(100, (bossT / lim) * 100)).toFixed(0));
+  }
+  const rl = $('readyLn'),
+    bn = $('bossNum');
+  if (bm) {
+    const r = bossReady();
+    bn.hidden = false;
+    bn.innerHTML = `예상 처치 <b>${etaTx(r.dps > 0 ? Math.max(0, bm.hp) / r.dps : Infinity)}</b> | 남은 시간 <b>${mmss(Math.max(0, Math.ceil(bossT)))}</b>`;
+    const tot = Object.values(bossDmg).reduce((a, v) => a + v, 0);
+    if (tot > 0) {
+      rl.hidden = false;
+      rl.innerHTML =
+        '이번 성주전 피해 · ' +
+        members()
+          .filter(id => bossDmg[id] > 0)
+          .sort((a, b) => bossDmg[b] - bossDmg[a])
+          .map(id => `${id === 'kael' ? '카엘' : COMP[id].n} <b>${Math.round((bossDmg[id] / tot) * 100)}%</b>`)
+          .join(' · ');
+    } else rl.hidden = true;
+  } else {
+    bn.hidden = true;
+    if (!CH && !on && S.started && S.stage <= LAND) {
+      const r = bossReady();
+      rl.hidden = false;
+      rl.innerHTML = `초당 피해 <b>${fmt(r.dps)}</b> · 성주 처치 예상 <b>${etaTx(r.eta)}</b> / 제한 ${mmss(r.lim)}`;
+    } else rl.hidden = true;
+  }
+  pwrCheck();
+}
+/* ---------- D. 강화 직후 화력 알림: 탭을 열 때 찍어 두고, 전투로 돌아올 때 한 번 비교 ---------- */
+let pwrSnap = null,
+  pwrWait = null,
+  pwrTimer = 0;
+function pwrSig() {
+  return {
+    dps: partyDps(),
+    st: fightSt(),
+    up: Object.assign({}, S.up),
+    lv: Object.assign({}, S.lv),
+    rec: Object.assign({}, S.rec || {}),
+    eq: Object.keys(S.eq || {})
+      .map(k => (S.eq[k] ? S.eq[k].id || S.eq[k].n + S.eq[k].g + S.eq[k].atk : ''))
+      .join('|'),
+    mem: members().join(),
+    en: JSON.stringify([S.slotEn || {}, S.cwEn || {}])
+  };
+}
+function pwrReason(a, b) {
+  const rs = [];
+  let bu = null;
+  for (const u of UPG) if ((b.up[u.k] || 0) > (a.up[u.k] || 0) && (!bu || b.up[u.k] - a.up[u.k] > bu.d)) bu = { d: b.up[u.k] - a.up[u.k], t: `단련 · ${u.n} Lv.${a.up[u.k] || 0} → ${b.up[u.k]}` };
+  let bl = null;
+  for (const id in b.lv) if ((b.lv[id] || 1) > (a.lv[id] || 1) && (!bl || b.lv[id] - (a.lv[id] || 1) > bl.d)) bl = { d: b.lv[id] - (a.lv[id] || 1), t: `원정대 · ${COMP[id] ? COMP[id].n : id} Lv.${a.lv[id] || 1} → ${b.lv[id]}` };
+  if (bu && (!bl || bu.d >= bl.d)) rs.push(bu.t, ...(bl ? [bl.t] : []));
+  else if (bl) rs.push(bl.t, ...(bu ? [bu.t] : []));
+  for (const id in b.rec) if ((b.rec[id] || 0) > (a.rec[id] || 0)) rs.push(`★ ${COMP[id] ? COMP[id].n : id} ★${a.rec[id] || 0} → ${b.rec[id]}`);
+  if (a.eq !== b.eq) rs.push('장비 · 성유물 바뀜');
+  if (a.mem !== b.mem) rs.push('편성 바뀜');
+  if (a.en !== b.en) rs.push('대장간 강화');
+  return rs.length ? rs[0] + (rs.length > 1 ? ' 외 ' + (rs.length - 1) : '') : '';
+}
+function pwrCheck() {
+  if (pwrTimer > 0) {
+    pwrTimer -= 0.25;
+    if (pwrTimer <= 0) $('pwrCard').hidden = true;
+  }
+  if (!pwrWait || curTab || !$('modal').hidden || CH || mons.some(m => m.boss && !m.dead)) return;
+  const a = pwrWait;
+  pwrWait = null;
+  const b = pwrSig();
+  if (!(a.dps > 0)) return; /* 그사이 영지가 바뀌었어도 지금 영지의 성주로 앞뒤를 비교 */
+  const g = b.dps / a.dps - 1;
+  if (!(g >= 0.03)) return;
+  const st = b.st,
+    e = blS(st),
+    k = e ? e.k : 1,
+    hp = monHp(st, true),
+    lim = bossLim(st),
+    e0 = hp / (a.dps * k),
+    e1 = hp / (b.dps * k),
+    why = pwrReason(a, b);
+  const c = $('pwrCard'),
+    ot = document.querySelector('.ovtop'),
+    wr = $('wrap').getBoundingClientRect();
+  /* 위쪽 왼쪽 · 영지 이름·준비도 줄 바로 아래 (오른쪽 버튼과 겹치지 않게) */
+  c.style.top = Math.round((ot ? ot.getBoundingClientRect().bottom - wr.top : 56) + 6) + 'px';
+  c.innerHTML =
+    `<span class="pb">화력 +${Math.round(g * 100)}%</span>` +
+    (st <= LAND
+      ? e1 < lim
+        ? `<span>성주 예상 <s>${etaTx(e0)}</s> → <b>${etaTx(e1)}</b></span>`
+        : `<span>성주까지 화력 ${Math.max(1, Math.ceil((e1 / lim - 1) * 100))}% 더 필요</span>`
+      : '') +
+    (why ? `<span class="pr">${esc(why)}</span>` : '');
+  c.hidden = false;
+  pwrTimer = 3;
+}
+function pwrTab(from, to) {
+  if (!from && to) {
+    if (!pwrWait) pwrSnap = pwrSig();
+  } else if (from && !to && pwrSnap) {
+    pwrWait = pwrWait || pwrSnap;
+    pwrSnap = null;
+  }
+}
+$('pwrCard').onclick = () => {
+  $('pwrCard').hidden = true;
+  pwrTimer = 0;
+};
+/* ---------- C. 졌을 때 창 (같은 성주에게 두 번째로 질 때부터) ---------- */
+/* 효과 큰 강화 3개: 지금 가진 골드로 (안 되면 한 단계) 했을 때 예상 초당 피해가 가장 많이 오르는 순 */
+function bossUps() {
+  const base = partyDps();
+  if (!(base > 0)) return [];
+  const out = [];
+  const tryUp = (n, cost, apply, undo, go) => {
+    apply();
+    const g = partyDps() / base - 1;
+    undo();
+    if (g > 0) out.push({ n, cost, g, go });
+  };
+  for (const u of UPG) {
+    if (u.k === 'hp' || S.up[u.k] >= u.max) continue;
+    let l = S.up[u.k],
+      c = 0,
+      gold = S.gold;
+    while (l < u.max && c + u.cost(l) <= gold && l - S.up[u.k] < 50) c += u.cost(l++);
+    if (l === S.up[u.k]) c = u.cost(l++);
+    const d = l - S.up[u.k],
+      l0 = S.up[u.k];
+    tryUp(`단련 · ${u.n} +${d}`, c, () => (S.up[u.k] = l0 + d), () => (S.up[u.k] = l0), () => setTab('up'));
+  }
+  for (const id of members()) {
+    if (id === 'kael' || id === CHIEF || !COMP[id]) continue;
+    const l0 = S.lv[id] || 1,
+      had = id in S.lv,
+      v0 = S.lv[id];
+    let l = l0,
+      c = 0;
+    while (c + compCost(l) <= S.gold && l - l0 < 50) c += compCost(l++);
+    if (l === l0) c = compCost(l++);
+    const d = l - l0;
+    tryUp(`원정대 · ${COMP[id].n} Lv +${d}`, c, () => (S.lv[id] = l0 + d), () => (had ? (S.lv[id] = v0) : delete S.lv[id]), () => {
+      setTab('pt');
+    });
+  }
+  return out.sort((a, b) => b.g - a.g || a.cost - b.cost).slice(0, 3);
+}
+function bossLossSheet(info) {
+  const st = info.st,
+    r = bossReady(st),
+    ups = bossUps();
+  $('sheet').innerHTML = `<div class="blsheet"><div class="eyebrow">${esc(bossName(st))} · ${info.n}번째</div><h2>성주를 놓쳤어요</h2>
+ <p class="note" style="text-align:center">성주 남은 체력 <b>${Math.round(info.left * 100)}%</b></p><div class="blbar"><i style="width:${(info.left * 100).toFixed(1)}%"></i></div>
+ <p class="note" style="text-align:center">예상 처치 <b>${etaTx(r.eta)}</b> / 제한 ${mmss(r.lim)}${r.need > 1 ? ` · 필요한 화력 <b>지금의 ×${(Math.ceil(r.need * 10) / 10).toFixed(1)}</b>` : ''}</p>
+ ${ups
+   .map(
+     (u, i) =>
+       `<div class="blup"><div><b>${esc(u.n)}</b><small>비용 ${fmt(u.cost)} 골드 (가진 골드 ${fmt(S.gold)}) · 예상 피해 <b class="g">+${Math.max(1, Math.round(u.g * 100))}%</b></small></div><button class="buy${u.cost <= S.gold ? ' pri' : ''}" data-blgo="${i}">가기</button></div>`
+   )
+   .join('')}
+ ${info.first ? `<p class="note" style="text-align:center">먼저 쓰러진 동료: <b>${esc(info.first === 'kael' ? '카엘' : (COMP[info.first] || {}).n || info.first)}</b></p>` : ''}
+ <label class="blauto"><input type="checkbox" id="blAuto" ${S.bossAuto !== false ? 'checked' : ''}> 강해지면 자동으로 다시 도전</label>
+ <div class="acts"><button id="mAlt">바로 다시 도전</button><button class="pri claim" id="mGo">이전 웨이브에서 골드 모으기</button></div></div>`;
+  $('modal').hidden = false;
+  $('blAuto').onchange = e => {
+    S.bossAuto = e.target.checked;
+    save();
+  };
+  document.querySelectorAll('[data-blgo]').forEach(
+    b =>
+      (b.onclick = () => {
+        closeModal();
+        ups[+b.dataset.blgo].go();
+      })
+  );
+  $('mGo').onclick = closeModal;
+  $('mAlt').onclick = () => {
+    closeModal();
+    bossGoNow = true;
+    S.wave = 10;
+    mons = mons.filter(m => m.dead);
+    spawnT = 0.2;
+  };
 }
 /* ---------- 특수 스킬 ---------- */
 const SKILLS = {
@@ -15700,6 +16093,7 @@ function bindSkillBtn(id) {
   };
 }
 function castSkill(id, cp) {
+  hitBy = id; /* 전투 B-7: 이번 성주전 피해를 동료별로 */
   /* cp: 폴리 「따라 해!」가 대신 쓰는 것 (게이지·컷인 그대로) */
   const p = P[id];
   if (!cp && (!skFull(id) || !engaged)) return false;
@@ -16495,7 +16889,13 @@ function spawn() {
   if (CH) return chSpawn();
   if (S.stage > LAND && S.wave >= 10) S.wave = 0; /* 사냥터(91 연합군 진영 · 1부만이면 61 왕궁 뜰): 보스 없이 계속 */
   const st = fightSt();
+  /* 전투 C-5: 같은 성주에게 두 번 이상 졌으면 강해질 때까지(예상 처치 < 제한 시간) 마지막 웨이브에서 기다림 */
+  if (S.wave >= 10 && bossHold(st)) S.wave = 9;
   if (S.wave >= 10) {
+    bossGoNow = false;
+    bossDmg = {};
+    bossDown = [];
+    ghostW = 1;
     const mx = monHp(st, true),
       dem = isDemon(st),
       gh = isGhost(st),
@@ -16704,6 +17104,7 @@ function hitMon(m, d, cr, s, gy) {
   d *= chPmNow();
   if (m.vul > 0) d *= m.vulM || 1.3;
   if (m.shell) d *= 0.5;
+  if (m.boss && hitBy && m.hp > 0) bossDmg[hitBy] = (bossDmg[hitBy] || 0) + Math.min(d, m.hp); /* 전투 B-7 (화면에만) */
   m.hp -= d;
   m.hit = 0.12;
   spawnFx(
@@ -16724,6 +17125,13 @@ function hitMon(m, d, cr, s, gy) {
 function resetFight(msg) {
   if (CH) return chLose();
   const dem = mons.some(m => m.dem);
+  /* 전투 C: 성주를 놓쳤으면 횟수·비율 기록 → 같은 성주에게 두 번째로 질 때부터 「성주를 놓쳤어요」 창 */
+  const bm = mons.find(m => m.boss && !m.dead && m.hp > 0),
+    lost = bm ? bossLossRec(bm) : null;
+  bigW = null;
+  $('bigWarn').hidden = true;
+  sayLn = null;
+  hudSay();
   SKX.shield = SKX.honey = SKX.feast = SKX.guts = SKX.sym = SKX.lamp = SKX.sap = SKX.ward = SKX.dok = SKX.phx = 0;
   SKX.stew = SKX.taunt = SKX.blk = SKX.bloom = 0;
   if (SKX.spice) SKX.spice = 0;
@@ -16749,6 +17157,7 @@ function resetFight(msg) {
   $('bossbar').classList.remove('gold', 'dem');
   toast(msg);
   renderAll();
+  if (lost && lost.n >= 2) queue(() => bossLossSheet(lost));
 }
 /* ---------- 마왕 발타사르 (60 알현실): 50%에서 1.5초 멈춤 → 정체 공개 → 2단계, 2단계는 8초마다 「봉인의 파동」 ---------- */
 const BALT_TALK = {
@@ -16790,7 +17199,10 @@ function demStep(dt, L) {
   }
   if (!bm.ph2) return;
   bm.sealT -= dt;
-  if (bm.sealT <= SEAL_WARN && !seal) seal = { t: SEAL_WARN };
+  if (bm.sealT <= SEAL_WARN && !seal) {
+    seal = { t: SEAL_WARN };
+    bigWarnOn('봉인의 파동', SEAL_WARN); /* 전투 B-4 */
+  }
   if (bm.sealT <= 0) {
     bm.sealT = SEAL_EVERY;
     seal = null;
@@ -17656,6 +18068,7 @@ function step(dt) {
           }
         }
         if (!tgt) continue;
+        hitBy = id;
         const cr = Math.random() < t.crit + (SKX.lamp > 0 ? 0.2 * SKX.lampK : 0),
           d = t.atk * (cr ? crX() * (SKX.flake > 0 ? 1 + 0.4 * SKX.flakeK : 1) : 1) * (0.9 + Math.random() * 0.2) * (SKX.feast > 0 ? 1.2 : 1);
         p.swing = 0.22;
@@ -17813,6 +18226,7 @@ function step(dt) {
               setTimeout(() => gainGem(GHOST_GEM, '잔영 첫 처치'), 2300);
             }
           }
+          if (S.bossLoss && typeof S.bossLoss === 'object') delete S.bossLoss[st0]; /* 전투 C-6: 잡으면 진 횟수 0 */
           S.stage = Math.min(LAND + 1, st0 + 1);
           S.best = Math.max(S.best, S.stage);
           passAdd('boss');
@@ -20311,7 +20725,7 @@ function drawProj(p, s) {
   }
 }
 function drawQuip(pos, s, gy, pyo) {
-  if (!quip) return;
+  if (!quip || quip.ln) return; /* 전투 B-6: 성주전 대사는 스킬 줄 위 칸에 */
   const hk = slotMember('kael'),
     id = COMP[quip.who] && quip.who !== 'kael' && pos[quip.who] != null ? quip.who : hk,
     x = pos[id];
@@ -25024,6 +25438,7 @@ function loop(ts) {
   const dt = Math.min(0.1, (ts - (last || ts)) / 1000);
   last = ts;
   step(dt * spdX());
+  hudTick(dt);
   autoT += dt;
   if (S.autoOpen && autoT > 0.9 && $('modal').hidden) {
     autoT = 0;
@@ -25812,6 +26227,7 @@ function evBossStep(dt, L) {
   if (CH.skT <= SK.warn && !CH.warned) {
     CH.warned = 1;
     warn = { t: 1.2, cmd: false, txt: '⚠ ' + SK.n + '! ⚠' };
+    bigWarnOn(SK.n, SK.warn); /* 전투 B-4 */
   }
   if (CH.skT > 0) return;
   CH.skT = SK.every;
