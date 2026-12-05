@@ -8352,6 +8352,58 @@ body.bossOn .hud .gempill, body.bossOn .hud .goldpill { opacity: 0.28; transitio
 .blsheet .blup b.g { color: #ffd34a; }
 .blsheet .blauto { display: flex; align-items: center; gap: 6px; justify-content: center; font-size: 12.5px; margin-top: 8px; }
 .blsheet .blauto input { width: 20px; height: 20px; }
+
+/* ---------- 원정대 화면 개선 A~C (claude/PROTO_PARTY_UI.md · 0.0.12) ---------- */
+.board .seat .role { display: block; font-style: normal; font-size: 10.5px; line-height: 14px; color: #c9d6f5; background: rgba(90, 110, 170, 0.35); border-radius: 6px; padding: 0 4px; margin-top: 2px; white-space: nowrap; }
+.ptpow { text-align: center; font-size: 12.5px; color: var(--muted); margin: 6px 0 4px; }
+.ptpow b { color: #ffd34a; font-family: var(--f-display); font-size: 15px; }
+.autof b { color: #7be08f; }
+.buy.glow.autof b { color: #1d4a12; }
+.jobrow { margin: 6px 0 8px; }
+.jrh { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 4px; }
+.jrh .jobi { width: 18px; height: 18px; }
+.jrh small { color: var(--muted); font-size: 11.5px; }
+.jrh .jbb { margin-left: auto; font-style: normal; font-size: 11.5px; color: #1a1406; background: #7be08f; border-radius: 999px; padding: 1px 8px; }
+.jrl { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px 4px; isolation: isolate; scrollbar-width: none; }
+.jrl .gcell { flex: 0 0 calc((100% - 24px) / 5); min-width: 60px; padding: 8px 2px 5px; }
+.jrl .gcell .cfr { width: 46px; height: 54px; }
+.jrl .gcell b { font-size: 12px; }
+.jrl .gcell small { font-size: 11px; }
+.gcell.on { border-color: #4a6fd8 !important; box-shadow: 0 0 0 2px rgba(74, 111, 216, 0.6); }
+.gcell .gon { background: #2b4aa8 !important; color: #fff !important; }
+.gcell .gbd.bb { white-space: nowrap; }
+.tpband { font-size: 12.5px; text-align: center; padding: 5px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); }
+.tpband.up { background: rgba(123, 224, 143, 0.14); border-color: rgba(123, 224, 143, 0.6); color: #d8f7de; }
+.tpband.up b { color: #7be08f; }
+.tpband.dn b { color: #ff8a98; }
+.tpband.on { color: #c9d6f5; border-color: rgba(74, 111, 216, 0.6); }
+.tpcmp { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.tpcmp th, .tpcmp td { padding: 3px 4px; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, 0.08); white-space: nowrap; }
+.tpcmp th:first-child { text-align: left; color: var(--muted); font-weight: 400; }
+.tpcmp thead th { color: var(--muted); font-weight: 400; font-size: 11.5px; }
+.tpcmp td.up { color: #7be08f; }
+.tpcmp td.dn { color: #ff8a98; }
+.tpsk { display: flex; gap: 8px; align-items: flex-start; }
+.tpsk img { width: 34px; height: 34px; flex-shrink: 0; }
+.tpsk > div { display: grid; gap: 2px; min-width: 0; }
+.tpsk b { font-size: 13px; }
+.tpsk small { font-size: 12px; color: var(--muted); }
+.skst { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.skst i { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.skst i.on { background: #ffd34a; border-color: #ffd34a; color: #1a1406; font-weight: 700; }
+.tpnx { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; }
+.tpnx small { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.tpnx .xp { margin: 0; }
+.dextop { display: grid; gap: 6px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); margin: 6px 0 8px; }
+.dexn b { font-size: 13.5px; }
+.dexn .xp { margin: 4px 0 0; }
+.dexu { font-size: 12.5px; }
+.dexu b { color: #3ee08f; }
+.dexu small { display: block; font-size: 11.5px; color: var(--muted); }
+.ccard .wish { min-width: 44px; min-height: 44px; }
+.cddet { display: grid; gap: 6px; margin: 6px 0; }
+.cdacts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.cdacts .buy { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 </style>
 </head>
 <body>
@@ -9795,6 +9847,61 @@ function autoForm() {
     }
   }
   toast(n ? '추천 편성: 자리 ' + n + '곳을 가장 강한 동료로 바꿨어요' : '이미 가장 강한 편성이에요');
+}
+/* ---------- 원정대 화면 개선 A~C (claude/PROTO_PARTY_UI.md · 0.0.12) ----------
+   자리 역할 꼬리표 · 추천 편성/출전 바꾸기 전투력 미리 계산(편성을 잠깐 바꿔 power() 를 다시 셈 → 되돌림) · 카드 도감 「곧 만날 동료」 순서 */
+const JOB_ROLE = { miner: '방어', kael: '근접', fisher: '원거리', keeper: '광역', cook: '회복' };
+function powerWith(map) {
+  const p0 = S.party;
+  S.party = Object.assign({}, p0 || {}, map);
+  const v = power();
+  S.party = p0;
+  return v;
+}
+/* 추천 편성: 자리마다 가장 강한 동료 (autoForm 과 같은 고르기) */
+function autoPick() {
+  const m = {};
+  for (const j of JSLOT) {
+    if (j === 'kael') continue;
+    const ms = jobMembers(j);
+    if (!ms.length) continue;
+    const best = ms.reduce((a, b) => (cPow(b) > cPow(a) ? b : a));
+    if (best !== slotMember(j)) m[j] = best;
+  }
+  return m;
+}
+const autoGain = () => {
+  const m = autoPick(),
+    p = power();
+  return Object.keys(m).length && p > 0 ? powerWith(m) / p - 1 : 0;
+};
+/* 이 동료가 자기 자리로 출전하면 원정대 전투력이 얼마나 바뀌나 (출전 중이면 0) */
+const swapGain = id => {
+  const j = JOB[id],
+    p = power();
+  if (!j || j === 'kael' || !owned(id) || slotMember(j) === id || !(p > 0)) return 0;
+  return powerWith({ [j]: id }) / p - 1;
+};
+const pctTx = g => (g >= 0 ? '+' : '−') + Math.max(g > 0 ? 1 : 0, Math.round(Math.abs(g) * 100)) + '%';
+/* 카드 도감 「곧 만날 동료」: 아직 합류 전인 동료를 거의 다 모은 순 → [id, 지금, 목표] */
+function soonList() {
+  const out = [];
+  for (const id of CARDLIST()) {
+    if (owned(id) || !cardOpen(id) || recStar(id) > 0) continue;
+    out.push([id, (S.cards && S.cards[id]) || 0, starNeed(id)]);
+  }
+  if (!owned(CHIEF) && chiefSoon()) out.push([CHIEF, Math.min(S.retires || 0, CHIEF_RET), CHIEF_RET]);
+  for (const id of [TTUK, LUC, GOLD]) {
+    if (owned(id)) continue;
+    const [, v, g] = UQ_HOW[id]();
+    out.push([id, Math.min(v, g), g]);
+  }
+  return out.sort((a, b) => b[1] / b[2] - a[1] / a[2] || gr(a[0]).w - gr(b[0]).w);
+}
+/* 만난 동료 수 / 전체 (카드 동료 + 유니크) */
+function metCount() {
+  const all = [...new Set([...CARDLIST(), CHIEF, TTUK, LUC, GOLD])];
+  return [all.filter(owned).length, all.length];
 }
 function seatSheet(j) {
   const cur = slotMember(j),
@@ -13331,14 +13438,20 @@ function compSheet(id) {
     lv = S.lv[id] || 1;
   $('sheet').innerHTML =
     `<div class="eyebrow"><img class="jobi" src="assets/ui/job_${JOB[id]}.png" alt="" onerror="this.remove()">${JOBN[JOB[id]]} 동료</div><div class="cdh"><span class="cfr" style="--g:${gr(id).c}"><img src="assets/ui/frame_${gr(id).fr}.png" alt="" onerror="this.remove()"><canvas class="portrait" id="cdf-${id}"></canvas></span><div><h2>${c.n}</h2><div>${gradeTag(id)}${starTxt(id)}</div><small>${c.role} · Lv.${lv} · ${on ? '출전 중' : '대기'}</small></div></div>
- <p class="cdd">${c.desc}</p><div class="kv"><span>공격 · 체력</span><b>${fmt(t.atk)} · ${fmt(t.hp)}</b></div><div class="kv"><span>전투력</span><b>${fmt(cPow(id))}</b></div>${affLine(id)}
- <div class="skl"><img src="assets/skills/skill_${id}.png" alt="" onerror="this.remove()"><div><b>${SKILLS[id].n}</b><span>${SKILLS[id].d}</span></div></div>${vpBox(id)}${
-      GRADE[id] === 'unique' && recStar(id) < starMax(id)
-        ? `<button class="buy${uqCan(id) ? ' glow' : ''}" id="cdUp" style="width:100%;margin-top:8px" ${uqCan(id) ? '' : 'disabled'}>★ 올리기 · ${UCIMG} 유니크 카드 ${S.ucard || 0} / ${starNeed(id)}</button>`
-        : ''
-    }
- <div class="acts">${on ? '<button id="mX">닫기</button>' : `<button id="cdGo">출전시키기</button>`}<button class="pri cdlv" id="cdLv" ${S.gold < compCost(lv) ? 'disabled' : ''}>${costBtn('레벨업', compCost(lv))}</button></div>` +
-    (on ? '' : '<button id="mX" hidden></button>');
+ <p class="cdd">${c.desc}</p>${(() => {
+      const d = compParts(id);
+      return `<div class="cddet">${d.cmp || `<div class="kv"><span>공격 · 체력</span><b>${fmt(t.atk)} · ${fmt(t.hp)}</b></div>`}<div class="kv"><span>전투력</span><b>${fmt(cPow(id))}</b></div>${d.skx}${d.nx}${affLine(id)}</div>`;
+    })()}${vpBox(id)}
+ ${(() => {
+      /* 원정대 B-6: 레벨업 · ★ 올리기(모자라면 「카드 ○장 더 필요」) · 노란 「출전 (○○와 바꾸기)」 */
+      const uq = GRADE[id] === 'unique',
+        n = uq ? S.ucard || 0 : (S.cards && S.cards[id]) || 0,
+        need = starNeed(id),
+        mx = recStar(id) >= starMax(id),
+        can = uq ? uqCan(id) : !mx && n >= need,
+        cur = slotMember(JOB[id]);
+      return `<div class="cdacts"><button class="buy" id="cdLv" ${S.gold < compCost(lv) ? 'disabled' : ''}><span class="bl">레벨업 Lv.${lv + 1}</span><span class="bc"><img src="assets/ui/ui_gold.png" alt="" onerror="this.remove()">${fmt(compCost(lv))}</span></button><button class="buy${can ? ' glow' : ''}" id="cdStar" ${can ? '' : 'disabled'}><span class="bl">★ 올리기</span><span class="bc">${mx ? '별 모두 모음' : can ? (uq ? '유니크 ' : '카드 ') + n + '/' + need : (uq ? '유니크 카드 ' : '카드 ') + (need - n) + '장 더 필요'}</span></button></div><div class="acts">${on ? '<button class="pri" id="mX">닫기</button>' : `<button id="mX">닫기</button><button class="pri" id="cdGo">출전${cur ? ' (' + COMP[cur].n + '와 바꾸기)' : ''}</button>`}</div>`;
+    })()}`;
   $('modal').hidden = false;
   faceTo($('cdf-' + id), id);
   const x = $('mX');
@@ -13364,6 +13477,13 @@ function compSheet(id) {
     up.onclick = () => {
       uqUp(id);
       compSheet(id);
+    };
+  const sb = $('cdStar');
+  if (sb)
+    sb.onclick = () => {
+      if (GRADE[id] === 'unique') uqUp(id);
+      else recruitUp(id);
+      if (!$('modal').hidden && $('cdf-' + id)) compSheet(id);
     };
 }
 /* ---------- 카엘 촌장: 합류 · 별 올리기 · 상세 창 · 카엘 자리 고르기 ---------- */
@@ -13589,6 +13709,63 @@ const affLine = id => {
   return `<div class="affw"><div class="kv affkv"><span>호감도 ${affHearts(id)}</span><b>공격·체력 +${l * 2}% <button class="qb" onclick="this.closest('.affw').querySelector('.affq').hidden^=1" aria-label="호감도 오르는 방법">?</button></b></div><div class="affnx"><div class="xp"><div style="width:${pc}%"></div></div><small>${l >= 5 ? '단짝 · ♥5' : '다음 ♥까지 ' + pc + '%'}</small></div><p class="note affq" hidden>함께 싸우거나 마을 일꾼으로 일하면 5분마다 1점, 마을 길 위에서 말을 걸면 하루 1번 +10점. ♥마다 공격·체력 +2%, ♥5는 단짝. 은퇴해도 남아요.</p></div>`;
 };
 /* 원정대 탭 아래 고른 동료 상세: 레벨업 · ★ 올리기 · 출전 + 모두 올리기 · 모두 레벨업 (나중에 이야기·호감도 자리) */
+/* 원정대 B: 비교 띠 · 능력치 비교 표 · 스킬 ★ 단계 · 다음 별 카드 (동료 상세 창·원정대 탭 아래 패널) */
+function compParts(id) {
+  const c = COMP[id],
+    kael = id === 'kael',
+    has = owned(id),
+    j = JOB[id],
+    on = kael || (id === CHIEF ? chiefOn() : slotMember(j) === id);
+  let cmp = '';
+  if (!kael && id !== CHIEF && has) {
+    const cur = slotMember(j);
+    if (on) cmp = `<div class="tpband on">출전 중 · ${JOBN[j]} 자리 (${JOB_ROLE[j]})</div>`;
+    else if (cur) {
+      const g = swapGain(id),
+        a = stats(id),
+        b = stats(cur),
+        dv = (x, y, f) => {
+          const d = x - y;
+          return `<td class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲' : d < 0 ? '▼' : ''}${f(Math.abs(d))}</td>`;
+        };
+      cmp =
+        `<div class="tpband ${g > 0.001 ? 'up' : g < -0.001 ? 'dn' : ''}">${COMP[cur].n} 대신 출전하면 원정대 전투력 <b>${pctTx(g)}</b></div>` +
+        `<table class="tpcmp"><thead><tr><th></th><th>${c.n}</th><th>${COMP[cur].n}</th><th>차이</th></tr></thead><tbody>` +
+        `<tr><th>공격</th><td>${fmt(a.atk)}</td><td>${fmt(b.atk)}</td>${dv(a.atk, b.atk, fmt)}</tr>` +
+        `<tr><th>체력</th><td>${fmt(a.hp)}</td><td>${fmt(b.hp)}</td>${dv(a.hp, b.hp, fmt)}</tr>` +
+        `<tr><th>공격 속도</th><td>${a.aps.toFixed(2)}</td><td>${b.aps.toFixed(2)}</td>${dv(a.aps, b.aps, x => x.toFixed(2))}</tr></tbody></table>`;
+    }
+  }
+  const sk = SKILLS[id],
+    sv = kael ? 0 : recStar(id),
+    rec = isRec(id) || id === CHIEF,
+    skx = sk
+      ? `<div class="tpsk"><img src="assets/skills/skill_${id}.png" alt="" onerror="this.remove()"><div><b>${sk.n}</b><small>${sk.d}</small>${
+          rec
+            ? `<span class="skst">${[
+                [1, '★1 기본'],
+                [3, '★3 효과 ×1.3'],
+                [5, '★5 효과 ×1.6']
+              ]
+                .map(([n, t]) => `<i class="${(n === 1 ? sv < 3 : n === 3 ? sv >= 3 && sv < 5 : sv >= 5) ? 'on' : ''}">${t}</i>`)
+                .join('')}</span>`
+            : ''
+        }</div></div>`
+      : '';
+  let nx = '';
+  if (!kael && has && id !== CHIEF && recStar(id) < starMax(id)) {
+    const uq = GRADE[id] === 'unique',
+      n = uq ? S.ucard || 0 : (S.cards && S.cards[id]) || 0,
+      need = starNeed(id);
+    nx = `<div class="tpnx"><small>다음 별 ★${recStar(id) + 1}까지 ${uq ? '유니크 카드' : '카드'}</small><div class="xp"><div style="width:${Math.min(100, (n / need) * 100)}%"></div></div><small>${n} / ${need}</small></div>`;
+  }
+  return { cmp, skx, nx };
+}
+const compBand = id => {
+  const h = compParts(id).cmp;
+  const k = h.indexOf('<table');
+  return k < 0 ? h : h.slice(0, k);
+};
 function tpanelHtml(id, upN) {
   const c = COMP[id],
     kael = id === 'kael',
@@ -13622,11 +13799,12 @@ function tpanelHtml(id, upN) {
     sub = (on ? '출전 중' : wk ? '🔨 ' + bldK(wk).n + ' 일꾼' : '대기') + ' · ' + JOBN[j] + ' 자리 · Lv.' + lv + ' · 전투력 ' + fmt(cPow(id));
     acts =
       `<button class="buy" id="tpLv"><span class="bl">레벨업 ${lv}→${lv + 1}</span><span class="bc"><img src="assets/ui/ui_gold.png" alt="" onerror="this.remove()">${fmt(compCost(lv))}</span></button>` +
-      `<button class="buy${can ? ' glow' : ''}" id="tpStar" ${can ? '' : 'disabled'}><span class="bl">${recStar(id) ? '★ 올리기' : '맞이하기'}</span><span class="bc">${mx ? '별 모두 모음' : (uq ? '유니크 ' : '카드 ') + n + '/' + need}</span></button>` +
-      `<button class="buy ghost" id="tpGo" ${on ? 'disabled' : ''}><span class="bl">${on ? '출전 중' : '출전'}</span><span class="bc">${on || !cur ? JOBN[j] + ' 자리' : COMP[cur].n + '와 바꾸기'}</span></button>`;
+      `<button class="buy${can ? ' glow' : ''}" id="tpStar" ${can ? '' : 'disabled'}><span class="bl">${recStar(id) ? '★ 올리기' : '맞이하기'}</span><span class="bc">${mx ? '별 모두 모음' : can ? (uq ? '유니크 ' : '카드 ') + n + '/' + need : (uq ? '유니크 카드 ' : '카드 ') + (need - n) + '장 더 필요'}</span></button>` +
+      `<button class="buy${on ? ' ghost' : ' pri'}" id="tpGo" ${on ? 'disabled' : ''}><span class="bl">${on ? '출전 중' : '출전'}</span><span class="bc">${on || !cur ? JOBN[j] + ' 자리' : COMP[cur].n + '와 바꾸기'}</span></button>`;
   }
   const rn = cardReady().length;
-  return `<div class="tpanel"><div class="tph"><span class="cfr" style="--g:${col}"><img src="assets/ui/frame_${fr}.png" alt="" onerror="this.remove()"><canvas class="portrait" id="tp-face"></canvas></span><div class="info"><b>${c.n}</b><span>${kael ? '' : gradeTag(id) + starTxt(id)}${affOk(id) && owned(id) ? affHearts(id) : ''}</span><small>${sub}</small>${SKILLS[id] ? `<small>스킬 · ${SKILLS[id].n}</small>` : ''}</div>${kael ? '' : '<button class="buy ghost sm" id="tpMore">자세히</button>'}</div><div class="tpacts">${acts}</div><div class="tpall"><button class="buy${rn ? ' glow' : ' ghost'}" id="tpStarAll" ${rn ? '' : 'disabled'}>★ 모두 올리기${rn ? ' (' + rn + ')' : ''}</button><button class="buy ghost" id="tpLvAll" ${lvAllIds().length ? '' : 'disabled'}><span class="bl">출전 동료 모두 레벨업</span><span class="bc"><img src="assets/ui/ui_gold.png" alt="" onerror="this.remove()">${fmt(lvAllCost())}</span></button></div></div>`;
+  const cmp = compBand(id);
+  return `<div class="tpanel"><div class="tph"><span class="cfr" style="--g:${col}"><img src="assets/ui/frame_${fr}.png" alt="" onerror="this.remove()"><canvas class="portrait" id="tp-face"></canvas></span><div class="info"><b>${c.n}</b><span>${kael ? '' : gradeTag(id) + starTxt(id)}${affOk(id) && owned(id) ? affHearts(id) : ''}</span><small>${sub}</small></div>${kael ? '' : '<button class="buy ghost sm" id="tpMore">자세히</button>'}</div>${cmp}<div class="tpacts">${acts}</div><div class="tpall"><button class="buy${rn ? ' glow' : ' ghost'}" id="tpStarAll" ${rn ? '' : 'disabled'}>★ 모두 올리기${rn ? ' (' + rn + ')' : ''}</button><button class="buy ghost" id="tpLvAll" ${lvAllIds().length ? '' : 'disabled'}><span class="bl">출전 동료 모두 레벨업</span><span class="bc"><img src="assets/ui/ui_gold.png" alt="" onerror="this.remove()">${fmt(lvAllCost())}</span></button></div></div>`;
 }
 function tpanelBind(id) {
   const fc = $('tp-face');
@@ -13745,6 +13923,19 @@ function renderParty() {
       });
     const recsReady = recs.filter(x => ready0.includes(x.id)).map(x => x.html).join(''),
       recsRest = recs.filter(x => !ready0.includes(x.id)).map(x => x.html).join('');
+    /* 원정대 C: 「곧 만날 동료」는 거의 다 모은 순 (모집·유니크 함께) → 아래 「만난 동료」 */
+    const soonIds = soonList().map(x => x[0]);
+    const soonSec = rs => {
+      const h = soonIds
+        .map(id => (id === CHIEF || id === TTUK || id === LUC || id === GOLD ? '' : (rs.find(x => x.id === id) || {}).html || ''))
+        .join('');
+      return h ? `<div class="sec">곧 만날 동료 <small>거의 다 모은 순</small></div>${h}` : '';
+    };
+    const recsRestOwned = rs => rs.filter(x => !ready0.includes(x.id) && !soonIds.includes(x.id)).map(x => x.html).join('');
+    const dexTop = () => {
+      const [m, t] = metCount();
+      return `<div class="dextop"><div class="dexn"><b>만난 동료 ${m} / ${t}</b><div class="xp"><div style="width:${t ? (m / t) * 100 : 0}%"></div></div></div><div class="dexu">${UCIMG} 유니크 카드 <b>${S.ucard || 0}</b>장<small>원정 일지 · 시련의 탑 10층마다 · 출석 7일마다 · 랭킹 시즌에서 받아요</small></div></div>`;
+    };
     const ucRow =
       owned(CHIEF) || chiefSoon() || (S.ucard || 0) > 0
         ? (() => {
@@ -13785,10 +13976,13 @@ function renderParty() {
     const board = `<div class="sec">편성 <small>자리를 눌러 동료를 바꿔요</small></div><div class="board">${JSLOT.map(j => {
       const id = slotMember(j),
         multi = j === 'kael' ? owned(CHIEF) : jobMembers(j).length > 1;
-      return `<button class="seat${id ? '' : ' empty'}" data-seat="${j}">${id ? `<span class="cfr" style="--g:${id === 'kael' ? '#ffd34a' : gr(id).c}"><img src="assets/ui/frame_${id === 'kael' ? 'legendary' : gr(id).fr}.png" alt="" onerror="this.remove()"><canvas class="portrait" id="st-${j}"></canvas></span>` : `<span class="cfr"><img class="jobq" src="assets/ui/job_${j}.png" alt="" onerror="this.outerHTML='<span class=q>?</span>'"></span>`}<b>${j === 'kael' ? '카엘' : `<img class="jobi" src="assets/ui/job_${j}.png" alt="" onerror="this.remove()">` + JOBN[j]}</b><small>${id ? (id === 'kael' ? '용사' : COMP[id].n + (recStar(id) ? ' <i class="st">★' + recStar(id) + '</i>' : '') + (affOk(id) && affLv(id) >= 5 ? '<i class="bf">♥</i>' : '')) : '합류 전'}</small>${multi ? '<i class="sw">⇄</i>' : ''}${j !== 'kael' && betterBench(j) ? '<i class="rd"></i>' : ''}</button>`;
+      return `<button class="seat${id ? '' : ' empty'}" data-seat="${j}">${id ? `<span class="cfr" style="--g:${id === 'kael' ? '#ffd34a' : gr(id).c}"><img src="assets/ui/frame_${id === 'kael' ? 'legendary' : gr(id).fr}.png" alt="" onerror="this.remove()"><canvas class="portrait" id="st-${j}"></canvas></span>` : `<span class="cfr"><img class="jobq" src="assets/ui/job_${j}.png" alt="" onerror="this.outerHTML='<span class=q>?</span>'"></span>`}<b>${j === 'kael' ? '카엘' : `<img class="jobi" src="assets/ui/job_${j}.png" alt="" onerror="this.remove()">` + JOBN[j]}</b><small>${id ? (id === 'kael' ? '용사' : COMP[id].n + (recStar(id) ? ' <i class="st">★' + recStar(id) + '</i>' : '') + (affOk(id) && affLv(id) >= 5 ? '<i class="bf">♥</i>' : '')) : '합류 전'}</small>${id ? `<i class="role">${JOB_ROLE[j]}${id !== 'kael' && id !== CHIEF ? ' · Lv.' + (S.lv[id] || 1) : ''}</i>` : ''}${multi ? '<i class="sw">⇄</i>' : ''}${j !== 'kael' && betterBench(j) ? '<i class="rd"></i>' : ''}</button>`;
     }).join(
       ''
-    )}</div><button class="buy ghost autof" id="autoForm" ${JSLOT.some(j => j !== 'kael' && jobMembers(j).length > 1) ? '' : 'disabled'}>추천 편성 · 가장 강한 동료로</button>`;
+    )}</div><div class="ptpow">출전 원정대 전투력 <b>${fmt(power())}</b></div>${(() => {
+      const ag = autoGain();
+      return `<button class="buy${ag > 0.001 ? ' glow' : ' ghost'} autof" id="autoForm" ${ag > 0.001 ? '' : 'disabled'}>${ag > 0.001 ? `추천 편성 · 전투력 <b>${pctTx(ag)}</b>` : '추천 편성 · 지금이 가장 센 편성'}</button>`;
+    })()}`;
     const crow = id => {
       const c = COMP[id];
       if (id === CHIEF)
@@ -13814,7 +14008,7 @@ function renderParty() {
         up = id === CHIEF ? chiefCan() : GRADE[id] === 'unique' ? uqCan(id) : ready.includes(id),
         fr = kael ? 'legendary' : gr(id).fr,
         col = kael ? '#ffd34a' : gr(id).c;
-      return `<button class="gcell${has ? '' : ' locked'}${on && has ? ' on' : ''}${pick && id === ptSel ? ' sel' : ''}" ${has || id === CHIEF ? `data-${pick ? 'sel' : 'det'}="${id}"` : 'disabled'} style="--g:${col}">${pick && up ? '<i class="gbd st">★</i>' : pick && bb.includes(id) ? '<i class="gbd bb">▲</i>' : ''}<span class="cfr"><img src="assets/ui/frame_${fr}.png" alt="" onerror="this.remove()"><canvas class="portrait" id="gc-${id}"></canvas></span>${up && !pick ? '<i class="gup"></i>' : ''}${wk ? '<i class="gwk">🔨</i>' : ''}${on && has && !kael ? '<i class="gon">출전</i>' : ''}<b>${has || id === CHIEF ? c.n : '???'}</b>${pick && has && affOk(id) ? affHearts(id) : ''}<small>${kael ? RANKS[rankIdx()].n : has ? (id === CHIEF ? '' : 'Lv.' + (S.lv[id] || 1) + ' ') + '<span class="gst">' + (pick ? (recStar(id) ? '★' + recStar(id) : '') : '★'.repeat(recStar(id))) + '</span>' : id === CHIEF ? '유니크' : '합류 전'}</small></button>`;
+      return `<button class="gcell${has ? '' : ' locked'}${on && has ? ' on' : ''}${pick && id === ptSel ? ' sel' : ''}" ${has || id === CHIEF ? `data-${pick ? 'sel' : 'det'}="${id}"` : 'disabled'} style="--g:${col}">${pick && up ? '<i class="gbd st">★</i>' : ''}${pick && !on && has && swapGain(id) > 0.001 ? '<i class="gbd bb">▲ 더 셈</i>' : ''}<span class="cfr"><img src="assets/ui/frame_${fr}.png" alt="" onerror="this.remove()"><canvas class="portrait" id="gc-${id}"></canvas></span>${up && !pick ? '<i class="gup"></i>' : ''}${wk ? '<i class="gwk">🔨</i>' : ''}${on && has && !kael ? '<i class="gon">출전</i>' : ''}<b>${has || id === CHIEF ? c.n : '???'}</b>${pick && has && affOk(id) ? affHearts(id) : ''}<small>${kael ? RANKS[rankIdx()].n : has ? (id === CHIEF ? '' : 'Lv.' + (S.lv[id] || 1) + ' ') + '<span class="gst">' + (pick ? (recStar(id) ? '★' + recStar(id) : '') : '★'.repeat(recStar(id))) + '</span>' : id === CHIEF ? '유니크' : '합류 전'}</small></button>`;
     };
     window._rowOf = rowOf;
     $('ptNote').hidden = true;
@@ -13824,10 +14018,17 @@ function renderParty() {
       ptTab === 'team'
         ? board +
           `<button class="buy ghost bdbtn" id="bdDiary">📖 원정대 일기 <b>${BONDS.filter(b => S.bond.seen[b.k]).length}/${BONDS.length}</b>${bondNew().length ? '<i class="dot"></i>' : ''}</button>` +
-          `<div class="sec">동료 ${list.filter(owned).length}명 <small><b style="color:#ffd34a">★</b> 별 올리기 · <b style="color:#7be08f">▲</b> 출전하면 더 셈</small></div><div class="cgrid tgrid">${list.map(id => gcell(id, true)).join('')}</div>` +
+          `<div class="sec">동료 ${list.filter(owned).length}명 <small><b style="color:#ffd34a">★</b> 별 올리기 · <b style="color:#7be08f">▲ 더 셈</b> 출전하면 더 셈</small></div>` +
+          /* 원정대 A-3: 직업 자리 줄 — 같은 직업끼리만 바꿀 수 있으니 한 줄 안에서 비교 (카엘 자리는 카엘·카엘 촌장) */
+          JSLOT.map(j => {
+            const ids = j === 'kael' ? list.filter(id => id === 'kael' || id === CHIEF) : list.filter(id => id !== 'kael' && id !== CHIEF && JOB[id] === j);
+            if (!ids.length) return '';
+            const own = ids.filter(id => owned(id)).length;
+            return `<div class="jobrow"><div class="jrh"><img class="jobi" src="assets/ui/job_${j}.png" alt="" onerror="this.remove()"><b>${j === 'kael' ? '카엘' : JOBN[j]} 자리</b><small>${own}명</small>${j !== 'kael' && betterBench(j) ? '<i class="jbb">더 센 동료가 있어요</i>' : ''}</div><div class="jrl">${ids.map(id => gcell(id, true)).join('')}</div></div>`;
+          }).join('') +
           ngoalHtml() +
           tpanelHtml(ptSel, upN)
-        : `${helpNote('cardgr', '카드 등급·얻는 곳', `카드 등급: <b style="color:#b8c0cc">일반</b>(★3까지) · <b style="color:#5aa8ff">희귀</b>(★4) · <b style="color:#b07bff">영웅</b>(★5) · <b style="color:#ffc23a">전설</b>(★5). 높은 등급일수록 드물게 나오고 기본 능력치가 높아요. 마물·성주·군단장·황금 고블린·오늘의 할 일·마을 피트의 가게에서 카드를 얻어요. ♡ 희망을 눌러 두면 그 동료 카드가 절반 확률로 나와요. 은퇴해도 카드와 별은 남아요.${ucRow || cmax.includes(CHIEF) ? ' <b style="color:#3ee08f">유니크</b>(★5)는 카드 뽑기에 나오지 않고, 유니크 카드로만 별을 올려요.' : ''}`)}${(S.lcard || 0) > 0 ? `<div class="lcbar"><span class="lcic"><img src="assets/ui/card_back.png" alt=""><i>전설</i></span><span><b>전설 만능 카드 ${S.lcard}장</b><small>${lcardCan() ? '전설 동료 줄의 「만능 … 넣기」로 원하는 동료에게 넣어요' : '전설 동료 카드가 나오기 시작하면 넣을 수 있어요'}</small></span></div>` : ''}${cupBar}${recsReady}${ucRow}${ttRow}${recsRest}${maxSec}`;
+        : `${helpNote('cardgr', '카드 등급·얻는 곳', `카드 등급: <b style="color:#b8c0cc">일반</b>(★3까지) · <b style="color:#5aa8ff">희귀</b>(★4) · <b style="color:#b07bff">영웅</b>(★5) · <b style="color:#ffc23a">전설</b>(★5). 높은 등급일수록 드물게 나오고 기본 능력치가 높아요. 마물·성주·군단장·황금 고블린·오늘의 할 일·마을 피트의 가게에서 카드를 얻어요. ♡ 희망을 눌러 두면 그 동료 카드가 절반 확률로 나와요. 은퇴해도 카드와 별은 남아요.${ucRow || cmax.includes(CHIEF) ? ' <b style="color:#3ee08f">유니크</b>(★5)는 카드 뽑기에 나오지 않고, 유니크 카드로만 별을 올려요.' : ''}`)}${(S.lcard || 0) > 0 ? `<div class="lcbar"><span class="lcic"><img src="assets/ui/card_back.png" alt=""><i>전설</i></span><span><b>전설 만능 카드 ${S.lcard}장</b><small>${lcardCan() ? '전설 동료 줄의 「만능 … 넣기」로 원하는 동료에게 넣어요' : '전설 동료 카드가 나오기 시작하면 넣을 수 있어요'}</small></span></div>` : ''}${dexTop()}${cupBar}${recsReady}${soonSec(recs)}${ucRow}${ttRow}${recsRest.length ? `<div class="sec">만난 동료</div>` + recsRestOwned(recs) : ''}${maxSec}`;
     document.querySelectorAll('#ptTabs [data-pt]').forEach(b => b.classList.toggle('on', b.dataset.pt === ptTab));
     helpBind($('party'), () => {
       partySig = '';

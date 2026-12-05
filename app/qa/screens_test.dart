@@ -575,6 +575,50 @@ void main() {
         await frames(3);
         await shot('tab_pt_$sub');
       }
+      if (save == 'late') {
+        // 원정대 화면 개선 A~C (claude/PROTO_PARTY_UI.md): 자리 줄 · 비교 띠 · 동료 정보 창 · 카드 도감 · 폭 320~430
+        g.state.raw['rec'] = {'brida': 3, 'luka': 2, 'daisy': 1};
+        g.state.raw['cards'] = {'luka': 12, 'daisy': 30, 'brida': 40};
+        g.state.raw['party'] = {'miner': 'luka'};
+        for (var i = 0; i < 25; i++) {
+          final nav = g.navKey.currentState!;
+          if (nav.canPop()) nav.pop();
+          await frames(3);
+        }
+        for (final w in [320.0, 360.0, 390.0, 430.0]) {
+          tester.view.physicalSize = Size(w * 2, _h * 2);
+          g.state.raw['ptTab'] = 'team';
+          g.ptSel = 'brida';
+          g.setTab(null);
+          g.setTab(GameTab.pt);
+          await frames(3);
+          await shot('pt_team_w${w.round()}');
+          compSheet(g, 'brida');
+          await frames();
+          await shot('pt_comp_w${w.round()}');
+          await close();
+          g.state.raw['ptTab'] = 'card';
+          g.setTab(null);
+          g.setTab(GameTab.pt);
+          await frames(3);
+          await shot('pt_card_w${w.round()}');
+          g.state.raw['pgFull'] = true;
+          g.state.raw['ptTab'] = 'team';
+          g.setTab(null);
+          g.setTab(GameTab.pt);
+          await frames(3);
+          await shot('pt_team_full_w${w.round()}');
+          g.state.raw['ptTab'] = 'card';
+          g.setTab(null);
+          g.setTab(GameTab.pt);
+          await frames(3);
+          await shot('pt_card_full_w${w.round()}');
+          g.state.raw['pgFull'] = false;
+        }
+        tester.view.physicalSize = const Size(_w * 2, _h * 2);
+        g.setTab(null);
+        await frames(2);
+      }
       g.state.raw['pgFull'] = true;
       g.setTab(null);
       g.setTab(GameTab.vl);
