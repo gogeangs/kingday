@@ -222,6 +222,9 @@ class SkillTimers {
   /// 소복이 「눈꽃 조각」 원정대 치명타 피해 +40% 남은 시간·강화 (눈꽃제, 웹 SKX.flake·flakeK)
   num flake = 0, flakeK = 1;
 
+  /// 몽글이 「포근한 양털 구름」 원정대 공격 속도 +30% 남은 시간·강화 (신년축제, 웹 SKX.wool·woolK)
+  num wool = 0, woolK = 1;
+
   /// 폴리 「따라 해!」가 따라 쓸 마지막 스킬 (웹 SKX.lastSk)
   String lastSk = '';
 
@@ -375,6 +378,7 @@ class BattleSim {
     c.ulProbe = () => skx.ul > 0 ? (a: skx.ulA, s: skx.ulS) : null;
     c.stewProbe = () => skx.stew > 0 ? 1 + .2 * skx.stewK : 1;
     c.spiceProbe = () => skx.spice > 0;
+    c.woolProbe = () => skx.wool > 0 ? 1 + .3 * skx.woolK : 1;
   }
 
   final GameCalc c;
@@ -433,6 +437,7 @@ class BattleSim {
     skx.stew = skx.taunt = skx.blk = skx.bloom = 0;
     skx.spice = 0;
     skx.flake = 0;
+    skx.wool = 0;
     skx.ul = 0;
     for (final id in c.members()) {
       final p = party[id];
@@ -777,6 +782,23 @@ class BattleSim {
             my = my + py[j]!;
           }
           spawnFx('skill_sobok', mx / ids.length, my / ids.length - 40 * sc, 170 * sc, .9);
+        }
+      case 'mong':
+        // 몽글이 「포근한 양털 구름」: 8초 동안 원정대 공격 속도 +30% (★3·★5 강화, 신년축제)
+        skx.wool = 8;
+        skx.woolK = c.skPow(id);
+        for (final j in c.members()) {
+          final q = party[j];
+          if (q != null && !q.down) addFloat(pos[j]!, py[j]! - (heightOf(j) + 8) * sc, '공격 속도↑', 0xFFFFE7A8, 12);
+        }
+        if (fxOk('skill_mong')) {
+          final ids = c.members();
+          num mx = 0, my = 0;
+          for (final j in ids) {
+            mx = mx + pos[j]!;
+            my = my + py[j]!;
+          }
+          spawnFx('skill_mong', mx / ids.length, my / ids.length - 40 * sc, 170 * sc, .9);
         }
       case 'solen':
         // 솔렌 「세계수 꽃가루」: 모든 적에게 공격력 1배 + 3초 느려짐 (2부 이야기 동료, PART2.md 3-5)
@@ -1369,6 +1391,7 @@ class BattleSim {
     skx.feast = math.max(0, skx.feast - dt);
     if (skx.spice > 0) skx.spice = math.max(0, skx.spice - dt); // 사프란 (2부)
     if (skx.flake > 0) skx.flake = math.max(0, skx.flake - dt); // 소복이 (눈꽃제)
+    if (skx.wool > 0) skx.wool = math.max(0, skx.wool - dt); // 몽글이 (신년축제)
     skx.bake = math.max(0, skx.bake - dt);
     skx.mount = math.max(0, skx.mount - dt);
     skx.wall = math.max(0, skx.wall - dt);
@@ -1601,6 +1624,7 @@ class BattleSim {
     skx.stew = skx.taunt = skx.blk = skx.bloom = 0;
     skx.spice = 0;
     skx.flake = 0;
+    skx.wool = 0;
     skx.ul = 0;
     for (final id in c.members()) {
       party[id]!.hp = c.stats(id).hp;
@@ -1996,13 +2020,24 @@ class BattleSim {
 
   void _kill(Mon m, num sc) {
     spawnFx('coin', m.x, m.y - 26 * sc, 34 * sc, .6, -60 * sc);
-    final g = GameCalc.reward(c.fightSt(), m.boss) * (c.buff('gold') ? 1.5 : 1) * (c.blOn('gold') ? 1.3 : 1) * c.memMul() * (m.boss ? c.vpFeast() : 1) * (skx.dok > 0 ? 1 + .5 * skx.dokK : 1) * c.vpHoard() * c.allyGold();
+    final g = GameCalc.reward(c.fightSt(), m.boss) * (c.buff('gold') ? 1.5 : 1) * (c.blOn('gold') ? 1.3 : 1) * c.memMul() * (m.boss ? c.vpFeast() : 1) * (skx.dok > 0 ? 1 + .5 * skx.dokK : 1) * c.vpHoard() * c.allyGold() * c.evGoldMul();
     s.gold = s.gold + g;
-    // 눈꽃제: 처치 25마리마다 눈송이 1 (하루 100, 웹 evKill)
-    if (c.evKill() > 0 && time - _flakeT >= .4) {
-      _flakeT = time;
+    // 정기 이벤트: 처치 25마리마다 재화 1 (하루 100, 웹 evKill) · 신년축제 윷 (켜 둔 사냥 100마리마다, 하루 2)
+    EventDef? fe;
+    final sf = c.evKill(1, (e, n) {
       final l = layout();
-      addFloat(l.front + 40 * l.s, l.top + 10 * l.s, '❄ +1', 0xFFCFEFFF, 12);
+      addFloat(l.front + 40 * l.s, l.top + 26 * l.s, '🎲 윷 +$n', _evCol(e), 12);
+    });
+    if (sf > 0 && time - _flakeT >= .4) {
+      _flakeT = time;
+      for (final e in c.evList()) {
+        if (e.bat != null && c.evPhase(e) == 'on') {
+          fe = e;
+          break;
+        }
+      }
+      final l = layout();
+      addFloat(l.front + 40 * l.s, l.top + 10 * l.s, '${fe?.sym ?? '❄'} +1', _evCol(fe), 12);
     }
     final d = c.daily();
     d['kill'] = orNum(d['kill'], 0) + 1;
@@ -2162,6 +2197,13 @@ class BattleSim {
   }
 
   num _flakeT = -1;
+
+  /// 이벤트 떠오르는 글자 색 (웹 E.col, 없으면 눈꽃 하늘색)
+  static int _evCol(EventDef? e) {
+    final h = e?.col;
+    if (h == null || !RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(h)) return 0xFFCFEFFF;
+    return 0xFF000000 | int.parse(h.substring(1), radix: 16);
+  }
 
   /// 눈사람 대장 도전 시작 (확인·기록은 GameActions.evBossBegin, 웹 evBossStart 의 chBegin)
   void evBossStart(String ev, int stg, bool santa, int ref) => _chBegin(ChState.ev(ev, stg, santa, ref));

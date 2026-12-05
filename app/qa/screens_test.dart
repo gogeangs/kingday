@@ -1,7 +1,7 @@
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 // QA 화면 캡처: 실제 글꼴·그림으로 주요 화면을 PNG 로 찍는다 (웹 화면과 나란히 비교용).
 //   flutter test --update-goldens qa/screens_test.dart   → qa/shots/*.png
-// 평소 시험(flutter test)에는 들어가지 않는다. (저장 new·late·p2·snow)
+// 평소 시험(flutter test)에는 들어가지 않는다. (저장 new·late·p2·snow·newyear)
 import 'dart:async';
 import 'dart:convert';
 
@@ -70,6 +70,17 @@ Map<String, Object> _snow() {
   return {'acorn-idle-v1': jsonEncode(m)};
 }
 
+/// 신년축제 (0.0.12): 영지 30 · 몽글이 카드 20 — 서버 시각 차이로 2027-01-01 10시(새해 첫날, 눈꽃 상점도 열림)
+Map<String, Object> _ny() {
+  final m = jsonDecode(_snow()['acorn-idle-v1'] as String) as Map<String, dynamic>;
+  (m['cards'] as Map)
+    ..remove('sobok')
+    ..['mong'] = 20;
+  return {'acorn-idle-v1': jsonEncode(m)};
+}
+
+int _kst(int y, int mo, int d, [int h = 12]) => DateTime.utc(y, mo, d, h - 9).millisecondsSinceEpoch;
+
 http.Response _j(Object? v) => http.Response.bytes(utf8.encode(jsonEncode(v)), 200, headers: {'content-type': 'application/json'});
 
 Future<http.Response> _fake(http.Request r) async {
@@ -110,7 +121,7 @@ Future<void> _fonts() async {
 void main() {
   setUpAll(_fonts);
 
-  for (final save in ['new', 'late', 'p2', 'snow']) {
+  for (final save in ['new', 'late', 'p2', 'snow', 'newyear']) {
     testWidgets('화면 캡처 · $save', (tester) async {
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = const Size(_w * 2, _h * 2);
@@ -118,7 +129,18 @@ void main() {
       // 눈꽃제: 기간·크리스마스 주간을 켠 채로 시작 (시계는 못 바꾸므로 미리보기 스위치)
       EvClock.demo = save == 'snow' ? 'xmas' : null;
       addTearDown(() => EvClock.demo = null);
-      SharedPreferences.setMockInitialValues(save == 'new' ? {} : save == 'p2' ? _p2() : save == 'snow' ? _snow() : _late());
+      // 신년축제: 시계는 못 바꾸므로 서버 시각 차이로 2027-01-01 10시
+      EvClock.skew = save == 'newyear' ? _kst(2027, 1, 1, 10) - DateTime.now().millisecondsSinceEpoch : 0;
+      addTearDown(() => EvClock.skew = 0);
+      SharedPreferences.setMockInitialValues(save == 'new'
+          ? {}
+          : save == 'p2'
+              ? _p2()
+              : save == 'snow'
+                  ? _snow()
+                  : save == 'newyear'
+                      ? _ny()
+                      : _late());
       final store = await SaveStore.open();
       final g = GameController(
         store: store,
@@ -167,6 +189,121 @@ void main() {
       await shot('title');
       await tester.tap(find.text('게임 시작'));
       await frames(8);
+      if (save == 'newyear') {
+        // 신년축제: 시작 장면 → (버튼) 새해 첫날 선물 → 이벤트 창 · 전투 하늘 등불·버튼 두 개 · 4탭 · 던지기 · 모두 던지기 ·
+        // 복주머니 · 확률 2곳 · 출석 · 상점 · 몽글이 합류 · 설날 선물·떡국 · 폭 320~430
+        // 앞선 안내 창(원정대의 정 등)을 닫으며 신년축제 시작 장면까지
+        for (var i = 0; i < 12 && find.text('이벤트 보기').evaluate().isEmpty; i++) {
+          final nav = g.navKey.currentState!;
+          if (nav.canPop()) nav.pop();
+          await frames(4);
+        }
+        await shot('ny_start_scene');
+        await tester.tap(find.text('이벤트 보기'));
+        await frames(8);
+        await shot('ny_first_gift');
+        await tester.tap(find.text('받기'));
+        await frames(8);
+        await shot('ny_sheet_after_first');
+        for (var i = 0; i < 25; i++) {
+          final nav = g.navKey.currentState!;
+          if (nav.canPop()) nav.pop();
+          await frames(3);
+        }
+        await frames(30);
+        await shot('ny_battle_firstday');
+        const id = 'newyear2027';
+        Future<void> tab(String t, String name) async {
+          openEventSheet(g, id, t);
+          await frames();
+          await shot(name);
+        }
+
+        await tab('yut', 'ny_yut');
+        await tester.tap(find.byKey(const ValueKey('yutGo')));
+        await frames(12);
+        await shot('ny_yut_thrown');
+        (g.calc.evS(id)['yut'] as Map)['n'] = 12;
+        g.refresh();
+        await frames(2);
+        await tester.ensureVisible(find.byKey(const ValueKey('yutAll')));
+        await tester.tap(find.byKey(const ValueKey('yutAll')));
+        await frames(8);
+        await shot('ny_yut_all');
+        await tester.ensureVisible(find.byKey(const ValueKey('yutOdds')));
+        await tester.tap(find.byKey(const ValueKey('yutOdds')));
+        await frames(8);
+        await shot('ny_odds_yut');
+        await close();
+        await tab('bok', 'ny_bok');
+        await tester.tap(find.byKey(const ValueKey('bokFree')));
+        await frames();
+        await tester.ensureVisible(find.byKey(const ValueKey('bokAll')));
+        await tester.tap(find.byKey(const ValueKey('bokAll')));
+        await frames(3);
+        await shot('ny_bok_open_fx');
+        await frames(10);
+        await shot('ny_bok_opened');
+        await tester.ensureVisible(find.byKey(const ValueKey('bokOdds')));
+        await tester.tap(find.byKey(const ValueKey('bokOdds')));
+        await frames(8);
+        await shot('ny_odds_bok');
+        await close();
+        await tab('att', 'ny_att');
+        await close();
+        g.calc.evS(id)['sf'] = 1500;
+        await tab('shop', 'ny_shop');
+        await tester.tap(find.byKey(const ValueKey('evbuy-mong')));
+        await frames();
+        await shot('ny_shop_bought');
+        await close();
+        // 두 번째 버튼(눈꽃 상점)
+        await tester.tap(find.byKey(const ValueKey('evBtn2')));
+        await frames();
+        await shot('ny_btn2_snowshop');
+        await close();
+        // 몽글이 합류 (카드 30장) → 카드 탭
+        (g.state.raw['cards'] as Map)['mong'] = 30;
+        g.state.raw['ptTab'] = 'card';
+        g.setTab(GameTab.pt);
+        await frames(4);
+        await shot('ny_pt_card_mong');
+        g.setTab(null);
+        await frames(2);
+        // 등불 상점만 열린 때 (1/25)
+        EvClock.skew = _kst(2027, 1, 25, 10) - DateTime.now().millisecondsSinceEpoch;
+        g.refresh();
+        await frames(4);
+        await tab('yut', 'ny_shoponly_yut');
+        await close();
+        // 설날 (2/7): 선물 창 · 전투 위 떡국
+        EvClock.skew = _kst(2027, 2, 7, 10) - DateTime.now().millisecondsSinceEpoch;
+        g.evSeolCheck();
+        await frames(8);
+        await shot('ny_seol_gift');
+        await close();
+        await frames(20);
+        await shot('ny_battle_seol');
+        // 폭 320~430 × 4탭 (1/5)
+        EvClock.skew = _kst(2027, 1, 5, 10) - DateTime.now().millisecondsSinceEpoch;
+        (g.calc.evS(id)['yut'] as Map)['n'] = 3;
+        for (final w in [320.0, 360.0, 390.0, 430.0]) {
+          tester.view.physicalSize = Size(w * 2, _h * 2);
+          await frames(2);
+          for (final t in ['yut', 'bok', 'att', 'shop']) {
+            await tab(t, 'ny_${t}_w${w.round()}');
+            await close();
+          }
+          await frames(10);
+          await shot('ny_battle_w${w.round()}');
+        }
+        tester.view.physicalSize = const Size(_w * 2, _h * 2);
+        await tester.pumpWidget(const SizedBox());
+        g.dispose();
+        EvClock.skew = 0;
+        await tester.pump(const Duration(seconds: 3));
+        return;
+      }
       if (save == 'p2' || save == 'snow') {
         // 2부 시작 장면 → 큰 제목 → 엘프 왕국 이야기 (방치 보상·출석 창이 사이에 끼면 그것도 찍음)
         for (var i = 0; i < 6; i++) {

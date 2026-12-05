@@ -59,7 +59,7 @@ void main() {
     expect(c.evXmas(e), isFalse);
     expect(ph(kst(2027, 1, 3)), 'shop');
     expect(ph(kst(2027, 1, 8, 1)), 'off');
-    expect(c.evList(), isEmpty);
+    expect(c.evList().map((x) => x.id), isNot(contains('snow2026')), reason: '눈꽃제는 끝 (1/8 은 신년축제만)');
   });
 
   test('서버 날짜가 있으면 그 값 · 서버 시각 차이', () {

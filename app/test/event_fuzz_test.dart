@@ -72,7 +72,7 @@ void _sane(GameCalc c, String where) {
     for (final it in E.shop) {
       expect(c.evShopLeft(E, it), inInclusiveRange(0, it.lim), reason: '$where: 상점 ${it.k} 남은 수');
     }
-    expect(c.evTriesLeft(E), inInclusiveRange(0, E.boss!.tries + 1), reason: '$where: 남은 도전');
+    if (E.boss != null) expect(c.evTriesLeft(E), inInclusiveRange(0, E.boss!.tries + 1), reason: '$where: 남은 도전');
     expect(c.evMgLeft(E), inInclusiveRange(0, 4), reason: '$where: 남은 선물 배달');
     final day = x['day'] as Map;
     expect(asNum(day['bat']), inInclusiveRange(0, asNum(E.bat!['cap'])), reason: '$where: 오늘 전투 눈송이');

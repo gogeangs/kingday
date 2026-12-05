@@ -306,6 +306,9 @@ class _BossBar extends StatelessWidget {
   }
 }
 
+/// 떡국 표시: 골드 버프 그림을 조금 붉게 (웹 hue-rotate(-25deg) saturate(1.4) 비슷하게)
+const List<double> _seolTint = [1.25, .15, 0, 0, 0, -.05, 1.0, 0, 0, 0, 0, 0, .8, 0, 0, 0, 0, 0, 1, 0];
+
 /// 요리 버프·스킬 지속 시간 (웹 #buffs)
 class _Buffs extends StatelessWidget {
   const _Buffs(this.g);
@@ -332,6 +335,17 @@ class _Buffs extends StatelessWidget {
       final left = ((orNum(asMap(g.state.raw['bless'])?['until'], 0) - now) / 1000).ceil();
       final h = left ~/ 3600, hm = h > 0 ? '$h:${'${left % 3600 ~/ 60}'.padLeft(2, '0')}:${'${left % 60}'.padLeft(2, '0')}' : mmss(left);
       items.add((kdImg('assets/game/ui/bless_$bk.png', w: 26, h: 26), blessDef(bk).s, hm, false));
+    }
+    // 설날: 마르타의 떡국 골드 +30% (웹 .buff.sl — 골드 그림을 붉게)
+    if (g.calc.seolOn()) {
+      final left = ((g.calc.seolDates().end - g.calc.evNow) / 1000).ceil();
+      final h = left ~/ 3600, hm = '$h:${'${left % 3600 ~/ 60}'.padLeft(2, '0')}:${'${left % 60}'.padLeft(2, '0')}';
+      items.add((
+        ColorFiltered(colorFilter: const ColorFilter.matrix(_seolTint), child: kdImg('assets/game/ui/buff_gold.png', w: 26, h: 26)),
+        '떡국',
+        hm,
+        false,
+      ));
     }
     final sk = g.sim.skx;
     for (final (v, id) in [(sk.shield, 'bron'), (sk.honey, 'riel'), (sk.feast, 'margo')]) {
@@ -626,27 +640,45 @@ class _MemberCard extends StatelessWidget {
 /// 이벤트가 화면에 보일 때만 (기간 중·상점만 열림)
 bool eventFabOn(GameController g) => g.calc.evCur() != null;
 
-/// 눈꽃제 버튼: 아이콘 + 아래 「영지 10」(잠김) · 「D-n」 · 「상점 D-n」 · 「D-DAY」, 받을 것이 있으면 노란 점, 크리스마스 주간엔 🎅
+/// 두 번째 버튼 (웹 evBtn2): 겹치는 주(1/1~1/7)에 상점만 열린 이벤트가 아래에 하나 더
+bool eventFab2On(GameController g) => _fab2(g) != null;
+EventDef? _fab2(GameController g) {
+  final e1 = g.calc.evCur();
+  if (e1 == null) return null;
+  for (final e in g.calc.evList()) {
+    if (e.id != e1.id) return e;
+  }
+  return null;
+}
+
+/// 이벤트 버튼: 아이콘 + 아래 「영지 10」(잠김) · 「D-n」 · 「상점 D-n」 · 「D-DAY」, 받을 것이 있으면 노란 점, 크리스마스 주간엔 🎅.
+/// 신년축제는 등불빛 (웹 .evfab.ny), 상점만 열린 다른 이벤트는 조금 흐리게 (웹 .evfab.shopon)
 class EventFab extends StatelessWidget {
-  const EventFab(this.g, {super.key});
+  const EventFab(this.g, {super.key, this.second = false});
   final GameController g;
+  final bool second;
 
   @override
   Widget build(BuildContext context) {
-    final c = g.calc, e = c.evCur();
+    final c = g.calc, e = second ? _fab2(g) : c.evCur();
     if (e == null) return const SizedBox.shrink();
     final ph = c.evPhase(e), d = c.evDates(e), lock = !c.evOpen();
     final dl = ((ph == 'on' ? d.end : d.shop) - c.evNow) / 864e5, left = dl.isFinite ? math.max(0, dl.floor()) : 0;
     final lb = lock ? '영지 $evOpenLand' : '${ph == 'shop' ? '상점 ' : ''}${left > 0 ? 'D-$left' : 'D-DAY'}';
     final xm = c.evXmas(e), dot = !lock && c.evDot(e);
+    final ny = e.yut != null;
     Widget ic = kdImg(e.art['icon'] != null ? e.art['icon']!.replaceFirst('assets/', 'assets/game/') : 'assets/game/ui/icon_snow.png', w: 34, h: 34);
-    if (lock) ic = filtered(ic, gray: .7, bright: .8);
+    if (lock) {
+      ic = filtered(ic, gray: .7, bright: .8);
+    } else if (!ny && ph == 'shop') {
+      ic = Opacity(opacity: .85, child: ic);
+    }
     return Semantics(
       button: true,
       label: '${e.n} $lb',
       child: GestureDetector(
-        key: const ValueKey('evBtn'),
-        onTap: g.evBtnTap,
+        key: ValueKey(second ? 'evBtn2' : 'evBtn'),
+        onTap: () => g.evBtnTap(e.id),
         behavior: HitTestBehavior.opaque,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Stack(clipBehavior: Clip.none, children: [
@@ -658,7 +690,11 @@ class EventFab extends StatelessWidget {
                 color: const Color(0xC70A0E1A),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0x8CFFC94A)),
-                boxShadow: lock ? null : const [BoxShadow(color: Color(0x4096D2FF), blurRadius: 6)],
+                boxShadow: lock
+                    ? null
+                    : ny
+                        ? const [BoxShadow(color: Color(0x66FFBE5A), blurRadius: 7)]
+                        : const [BoxShadow(color: Color(0x4096D2FF), blurRadius: 6)],
               ),
               child: ic,
             ),

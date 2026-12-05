@@ -2890,6 +2890,24 @@
      "starMax": 5,
      "cwLv": 0,
      "cwMul": 1
+    },
+    "mong": {
+     "stats": {
+      "atk": 9.6,
+      "hp": 110.39999999999999,
+      "aps": 0.75,
+      "crit": 0.05
+     },
+     "cPow": 185.22,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": false,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 0,
+     "cwMul": 1
     }
    },
    "slots": {
@@ -7091,6 +7109,24 @@
      "starMax": 5,
      "cwLv": 2,
      "cwMul": 1.16
+    },
+    "mong": {
+     "stats": {
+      "atk": 956.2603954176002,
+      "hp": 2651.01312,
+      "aps": 0.75,
+      "crit": 0.05
+     },
+     "cPow": 9248.404480487425,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": true,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 0,
+     "cwMul": 1
     }
    },
    "slots": {
@@ -11725,6 +11761,24 @@
      "starMax": 5,
      "cwLv": 17,
      "cwMul": 2.3600000000000003
+    },
+    "mong": {
+     "stats": {
+      "atk": 489203.269632,
+      "hp": 3358759.2192,
+      "aps": 0.8999999999999999,
+      "crit": 0.15000000000000002
+     },
+     "cPow": 9119975.334801408,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": true,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 15,
+     "cwMul": 2.2
     }
    },
    "slots": {
@@ -16464,6 +16518,24 @@
      "starMax": 5,
      "cwLv": 0,
      "cwMul": 1
+    },
+    "mong": {
+     "stats": {
+      "atk": 11.481599999999998,
+      "hp": 114.816,
+      "aps": 0.75,
+      "crit": 0.05
+     },
+     "cPow": 202.53542399999998,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": false,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 0,
+     "cwMul": 1
     }
    },
    "slots": {
@@ -20563,6 +20635,24 @@
       "crit": 0.05
      },
      "cPow": 266.53535999999997,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": false,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 0,
+     "cwMul": 1
+    },
+    "mong": {
+     "stats": {
+      "atk": 11.481599999999998,
+      "hp": 114.816,
+      "aps": 0.75,
+      "crit": 0.05
+     },
+     "cPow": 202.53542399999998,
      "owned": false,
      "recStar": 0,
      "starMul": 1.2,
@@ -24731,6 +24821,24 @@
       "crit": 0.05
      },
      "cPow": 269.4384,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": false,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 0,
+     "cwMul": 1
+    },
+    "mong": {
+     "stats": {
+      "atk": 10.368,
+      "hp": 119.232,
+      "aps": 0.75,
+      "crit": 0.05
+     },
+     "cPow": 200.0376,
      "owned": false,
      "recStar": 0,
      "starMul": 1.2,
@@ -29001,6 +29109,24 @@
       "crit": 0.05
      },
      "cPow": 279.41760000000005,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": false,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 0,
+     "cwMul": 1
+    },
+    "mong": {
+     "stats": {
+      "atk": 10.752,
+      "hp": 123.64800000000001,
+      "aps": 0.75,
+      "crit": 0.05
+     },
+     "cPow": 207.44640000000004,
      "owned": false,
      "recStar": 0,
      "starMul": 1.2,
@@ -33362,6 +33488,24 @@
       "crit": 0.05
      },
      "cPow": 269.4384,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": false,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 0,
+     "cwMul": 1
+    },
+    "mong": {
+     "stats": {
+      "atk": 10.368,
+      "hp": 119.232,
+      "aps": 0.75,
+      "crit": 0.05
+     },
+     "cPow": 200.0376,
      "owned": false,
      "recStar": 0,
      "starMul": 1.2,
@@ -37770,6 +37914,24 @@
      "starMax": 5,
      "cwLv": 17,
      "cwMul": 2.3600000000000003
+    },
+    "mong": {
+     "stats": {
+      "atk": 2825148.882124801,
+      "hp": 17633485.900800005,
+      "aps": 0.8999999999999999,
+      "crit": 0.15000000000000002
+     },
+     "cPow": 52073699.75172645,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": true,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 15,
+     "cwMul": 2.2
     }
    },
    "slots": {
@@ -42237,6 +42399,24 @@
      "starMax": 5,
      "cwLv": 17,
      "cwMul": 2.3600000000000003
+    },
+    "mong": {
+     "stats": {
+      "atk": 489203.269632,
+      "hp": 3358759.2192,
+      "aps": 0.8999999999999999,
+      "crit": 0.15000000000000002
+     },
+     "cPow": 9119975.334801408,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": true,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 15,
+     "cwMul": 2.2
     }
    },
    "slots": {
@@ -47152,6 +47332,24 @@
      "starMax": 5,
      "cwLv": 17,
      "cwMul": 2.3600000000000003
+    },
+    "mong": {
+     "stats": {
+      "atk": 407669.39136,
+      "hp": 5021345.032703999,
+      "aps": 0.8999999999999999,
+      "crit": 0.05
+     },
+     "cPow": 9879319.106883071,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": true,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 15,
+     "cwMul": 2.2
     }
    },
    "slots": {
@@ -52238,6 +52436,24 @@
      "starMax": 5,
      "cwLv": 17,
      "cwMul": 2.3600000000000003
+    },
+    "mong": {
+     "stats": {
+      "atk": 407669.39136,
+      "hp": 5021345.032703999,
+      "aps": 0.8999999999999999,
+      "crit": 0.05
+     },
+     "cPow": 9879319.106883071,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": true,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 15,
+     "cwMul": 2.2
     }
    },
    "slots": {
@@ -57262,6 +57478,24 @@
      "starMax": 5,
      "cwLv": 17,
      "cwMul": 2.3600000000000003
+    },
+    "mong": {
+     "stats": {
+      "atk": 407669.39136,
+      "hp": 5021345.032703999,
+      "aps": 0.8999999999999999,
+      "crit": 0.05
+     },
+     "cPow": 9879319.106883071,
+     "owned": false,
+     "recStar": 0,
+     "starMul": 1.2,
+     "skPow": 1,
+     "cardOpen": true,
+     "starNeed": 30,
+     "starMax": 5,
+     "cwLv": 15,
+     "cwMul": 2.2
     }
    },
    "slots": {
@@ -62117,7 +62351,8 @@
    "solen",
    "saffron",
    "einar",
-   "sobok"
+   "sobok",
+   "mong"
   ]
  },
  "codes": {

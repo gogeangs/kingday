@@ -41,6 +41,8 @@ final List<Deco> pframes = [
   Deco('alliance', '연합의 깃발', '세 나라 모두 해방 (2부)', (c) => c.allyAll(), tall: true),
   // 정기 이벤트 (웹 evInstall)
   const Deco('snow', '눈꽃 왕관', '눈꽃제 눈꽃 상점', _no, tall: true, ev: true),
+  // 신년축제 (웹 nyInstall)
+  const Deco('newyear', '복 등불', '신년축제 등불 상점', _no, tall: true, ev: true),
 ];
 
 /// 시련의 탑 최고 층 (S.tower.top)
@@ -75,6 +77,10 @@ final List<Deco> badges = [
   const Deco('snow', '눈꽃제', '눈꽃제 눈꽃 상점', _no, ev: true),
   Deco('xmas', '메리 크리스마스', '크리스마스 주간 5일 중 3일 접속', (c) => c.evXmasCount() >= 3),
   const Deco('delivery', '선물 배달왕', '선물 배달 랭킹 1위', _no, rk: true),
+  // 신년축제 (웹 nyInstall)
+  const Deco('newyear', '신년축제', '신년축제 등불 상점', _no, ev: true),
+  const Deco('firstday', '2027 첫날', '1월 1일(새해 첫날)에 접속', _no, ev: true),
+  const Deco('yut', '윷놀이 달인', '신년축제 윷놀이 12바퀴', _no, ev: true),
 ];
 
 /// 원정 일지 시즌 테두리 pass_시즌번호 (시즌마다 따로 저장, 그림은 시즌 번호 % 6 색) — 웹 pfPass · pfSrc

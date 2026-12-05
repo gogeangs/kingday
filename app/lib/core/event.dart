@@ -1,8 +1,9 @@
-/// 정기 이벤트 (docs/content/EVENT_SNOW.md) — 웹 index.html 「정기 이벤트 틀」 구역(EVT·evS·evKill·눈사람 대장·출석·상점·
-/// 크리스마스 주간·외형)을 그대로 옮긴 것. 표는 web_data.g.dart 의 wEvt·wMgev·wSkins(웹 evInstall 뒤의 표).
+/// 정기 이벤트 (docs/content/EVENT_SNOW.md · EVENT_NEWYEAR.md) — 웹 index.html 「정기 이벤트 틀」 구역(EVT·evS·evKill·눈사람 대장·
+/// 출석·상점·크리스마스 주간·외형 · 신년축제 윷놀이 판·복주머니·새해 첫날·설날)을 그대로 옮긴 것.
+/// 표는 web_data.g.dart 의 wEvt·wMgev·wSkins·wYutb·wYutr·wSeol(웹 evInstall·nyInstall 뒤의 표).
 /// 표 안의 함수(보스 보상 win·mile, 끝 장면 대사 end, 외형 꼬리표 tag)는 JSON 으로 옮겨지지 않아 여기서 같은 식으로 둔다.
 ///
-/// 저장: S.evs[이벤트 id] = { sf, day, boss, att, shop, seen, xm, mg, hi } (웹과 같은 칸) · S.skin · S.skins
+/// 저장: S.evs[이벤트 id] = { sf, day, boss, att, shop, seen, xm, mg, hi, yut, bok, first } (웹과 같은 칸) · S.skin · S.skins · S.seol
 /// 날짜: 서버 kd_event_list(서버 시각 포함)를 읽으면 그 값([EvClock]), 못 읽으면 표의 기본값.
 library;
 
@@ -12,6 +13,7 @@ import 'actions.dart';
 import 'attendance.dart';
 import 'calc.dart';
 import 'data.dart';
+import 'fmt.dart';
 import 'js.dart';
 import 'profile_data.dart';
 import 'web_data.g.dart';
@@ -116,11 +118,14 @@ class EvBossDef {
 }
 
 class EvShopItem {
-  EvShopItem(Map<String, dynamic> m) : k = m['k'], r = _ml(m['r']), p = asNum(m['p']).toInt(), lim = asNum(m['lim']).toInt(), hot = truthy(m['hot']);
+  EvShopItem(Map<String, dynamic> m) : k = m['k'], r = _ml(m['r']), p = asNum(m['p']).toInt(), lim = asNum(m['lim']).toInt(), hot = truthy(m['hot']), day = truthy(m['day']);
   final String k;
   final List<Map<String, dynamic>> r;
   final int p, lim;
   final bool hot;
+
+  /// 하루 한도 (신년축제 윷, 웹 it.day — 오늘 칸 yut.shop 에 셈)
+  final bool day;
 }
 
 class EventDef {
@@ -142,9 +147,24 @@ class EventDef {
         comp = m['comp'],
         xm = m['xm'] == null ? null : _m(m['xm']),
         mg = m['mg'],
-        lines = _m(m['lines']);
+        lines = _m(m['lines']),
+        curS = _m(m['cur'])['s'] as String?,
+        sym = m['sym'] as String?,
+        col = m['col'] as String?,
+        sky = m['sky'] as String?,
+        yut = m['yut'] == null ? null : EvYutDef(_m(m['yut'])),
+        bok = [for (final x in (m['bok'] as List? ?? const [])) (asNum((x as List)[0]), _ml(x[1]))],
+        first = m['first'] == null ? null : _m(m['first']);
   final Map<String, dynamic> m;
   final String id, n, start, end, shopEnd, curN, curImg, shopN;
+
+  /// 짧은 재화 이름 (출석 칸, 웹 cur.s) · 떠오르는 글자 기호·색 (웹 sym·col) · 하늘 효과 (웹 sky: 'lantern')
+  final String? curS, sym, col, sky;
+
+  /// 신년축제 윷놀이 판 (웹 E.yut) · 복주머니 확률표 [확률, 보상] (웹 E.bok) · 새해 첫날 (웹 E.first)
+  final EvYutDef? yut;
+  final List<(num, List<Map<String, dynamic>>)> bok;
+  final Map<String, dynamic>? first;
   final List<String>? xmas;
   final Map<String, String> art;
   final Map<String, dynamic>? bat, xm;
@@ -157,10 +177,145 @@ class EventDef {
   List<String> line(String k) => ((lines[k] as List?) ?? const []).cast<String>();
 
   /// 끝 장면 대사 (웹 lines.end(own))
-  List<String> endLines(bool own) => [
-        own ? 'm:소복이|올해 눈꽃제도 끝이에요. 저는 계속 같이 있을게요, 소복!' : 'm:소복이|올해 눈꽃제도 끝이에요. 다음 겨울에 또 만나요, 소복!',
-        'sys:눈꽃 상점은 1월 7일까지 열려 있어요. 남은 눈송이는 그 뒤에 사라져요',
-      ];
+  List<String> endLines(bool own) => yut != null
+      ? [
+          own ? 'm:몽글이|신년축제가 끝났어요. 저는 원정대에 남을게요… 졸리지만요, 메에.' : 'm:몽글이|신년축제가 끝났어요. 내년 새해에 또 만나요, 메에.',
+          'sys:등불 상점은 1월 28일까지 열려 있어요. 남은 소원 등불은 그 뒤에 사라져요',
+        ]
+      : [
+          own ? 'm:소복이|올해 눈꽃제도 끝이에요. 저는 계속 같이 있을게요, 소복!' : 'm:소복이|올해 눈꽃제도 끝이에요. 다음 겨울에 또 만나요, 소복!',
+          'sys:눈꽃 상점은 1월 7일까지 열려 있어요. 남은 눈송이는 그 뒤에 사라져요',
+        ];
+}
+
+/// 신년축제 윷 얻기·바퀴 보상 (웹 E.yut)
+class EvYutDef {
+  EvYutDef(Map<String, dynamic> m)
+      : login = asNum(m['login']).toInt(),
+        per = asNum(m['per']).toInt(),
+        cap = asNum(m['cap']).toInt(),
+        lap = _ml(m['lap']),
+        laps = {for (final e in _m(m['laps']).entries) int.parse(e.key): _ml(e.value)};
+
+  /// 매일 접속 윷 · 켜 둔 사냥 마물 몇 마리마다 1 · 하루 사냥 윷 한도
+  final int login, per, cap;
+
+  /// 한 바퀴마다 · 바퀴 수별 누적 보상
+  final List<Map<String, dynamic>> lap;
+  final Map<int, List<Map<String, dynamic>>> laps;
+
+  /// 다음 바퀴 보상 (웹 yutNextLap)
+  int? nextLap(int done) {
+    final ks = laps.keys.toList()..sort();
+    for (final k in ks) {
+      if (k > done) return k;
+    }
+    return null;
+  }
+}
+
+/// 윷판 칸 (웹 YUTB): 그림 위 자리(1024 기준) · 칸 보상 · 모서리 · 가운데
+class YutCell {
+  YutCell(this.k, Map<String, dynamic> m)
+      : x = asNum((m['xy'] as List)[0]),
+        y = asNum((m['xy'] as List)[1]),
+        r = m['r'] == null ? null : _ml(m['r']),
+        corner = truthy(m['corner']),
+        mid = truthy(m['mid']);
+  final String k;
+  final num x, y;
+  final List<Map<String, dynamic>>? r;
+  final bool corner, mid;
+}
+
+final Map<String, YutCell> yutCells = {for (final e in wYutb.entries) e.key: YutCell(e.key, _m(e.value))};
+
+/// 다음 칸 (웹 YUTN) · 모서리·가운데에 딱 멈춘 다음 번 지름길 (웹 YUT_SHORT)
+final Map<String, String> yutNext = wYutn.cast<String, String>();
+final Map<String, String> yutShort = wYutShort.cast<String, String>();
+
+/// 윷 결과 (웹 YUTR): 평평한 면 수 0~4 → 모·도·개·걸·윷
+class YutRes {
+  YutRes(Map<String, dynamic> m) : n = m['n'], m = asNum(m['m']).toInt(), p = asNum(m['p']), more = truthy(m['more']);
+  final String n;
+  final int m;
+  final num p;
+  final bool more;
+}
+
+final List<YutRes> yutRes = [for (final x in wYutr) YutRes(_m(x))];
+
+/// 설날 보너스 (웹 SEOL)
+class SeolDef {
+  SeolDef(Map<String, dynamic> m)
+      : id = m['id'],
+        n = m['n'],
+        start = m['start'],
+        end = m['end'],
+        r = _ml(m['r']),
+        gold = asNum(m['gold']),
+        lines = (m['lines'] as List).cast<String>();
+  final String id, n, start, end;
+  final List<Map<String, dynamic>> r;
+  final num gold;
+  final List<String> lines;
+}
+
+final SeolDef seolDef = SeolDef(_m(wSeol));
+
+/// 윷 하나 던진 결과 (웹 yutThrow 의 돌려주는 값)
+class YutThrow {
+  YutThrow(this.res, this.flat, this.from, this.path, this.cell, this.lap, this.got);
+  final YutRes res;
+  final int flat;
+  final String from, cell;
+  final List<String> path;
+  final int lap;
+  final List<Map<String, dynamic>> got;
+}
+
+/// 말 옮기기 (웹 yutMove: 칸 이름만 계산, 저장은 안 건드림) → (지나간 칸들, 들어간 대각선)
+({List<String> path, String rt}) yutMove(String pos, String rt, int m) {
+  var cur = yutCells.containsKey(pos) ? pos : 'o0';
+  if (cur == 'o5') {
+    rt = 'a';
+  } else if (cur == 'o10' || cur == 'c') {
+    rt = 'b';
+  } else if (cur.startsWith('o')) {
+    rt = '';
+  }
+  final path = <String>[];
+  for (var k = 0; k < m; k++) {
+    if (k == 0 && yutShort.containsKey(cur)) {
+      cur = yutShort[cur]!;
+    } else if (cur == 'c') {
+      cur = rt == 'b' ? 'b3' : 'a3';
+    } else {
+      cur = yutNext[cur]!;
+    }
+    path.add(cur);
+    if (cur == 'END') break;
+  }
+  return (path: path, rt: rt);
+}
+
+/// 같은 보상끼리 합치기 (모두 던지기·모두 열기 결과를 한 줄씩, 웹 evSum)
+List<Map<String, dynamic>> evSum(List<Map<String, dynamic>> list) {
+  final o = <Map<String, dynamic>>[];
+  final keys = <String>[];
+  for (final r in list) {
+    final k = '${r['k']}|${r['id'] ?? ''}';
+    final i = keys.indexOf(k);
+    if (i >= 0 && r['n'] != null) {
+      o[i]['n'] = asNum(o[i]['n']) + asNum(r['n']);
+    } else if (i >= 0 && r['h'] != null) {
+      o[i]['h'] = asNum(o[i]['h']) + asNum(r['h']);
+    } else if (i < 0) {
+      keys.add(k);
+      o.add({...r});
+    }
+  }
+  return o;
 }
 
 /// 이벤트 표 (웹 EVT)
@@ -231,11 +386,11 @@ extension EventCalc on GameCalc {
       xe: e.xmas != null ? pick(xl.length > 1 ? xl[1] : null, e.xmas![1]) : double.nan,
     );
     final demo = EvClock.demo;
-    if (demo != null && e.id == evMain) {
+    if (demo != null && e.id == evDemoId()) {
       final n = evNow;
       final end = n + 12.5 * 864e5;
       d = (
-        start: n - 3 * 864e5,
+        start: n - (demo == 'newyear1st' ? 0 : 3) * 864e5,
         end: end,
         shop: end + 7 * 864e5,
         xs: demo != 'snow' ? n - 864e5 : n + 7 * 864e5,
@@ -243,6 +398,12 @@ extension EventCalc on GameCalc {
       );
     }
     return d;
+  }
+
+  /// 미리보기로 켜는 이벤트 (웹 evDemoId): newyear·newyear1st → 신년축제 · seol → 없음 · 그 밖 → 눈꽃제
+  String evDemoId() {
+    final d = EvClock.demo ?? '';
+    return d.startsWith('newyear') ? 'newyear2027' : d == 'seol' ? '' : evMain;
   }
 
   /// 'pre' 열리기 전 · 'on' 기간 중 · 'shop' 상점만 · 'off' 끝 (웹 evPhase)
@@ -295,6 +456,11 @@ extension EventCalc on GameCalc {
           'xm': <String, dynamic>{'gift': <String, dynamic>{}, 'tree': '', 'days': <String, dynamic>{}},
           'mg': <String, dynamic>{'d': '', 'n': 0, 'best': 0},
           'hi': 0,
+          // 신년축제: 윷(n 가진 개수 · pos 말 칸 · rt 들어간 대각선 · laps 바퀴 · d 오늘 · dl 오늘 접속 윷 · bat 오늘 전투 윷 · kc 처치 · shop 오늘 상점 윷)
+          // · 복주머니(n · free 무료 받은 날) · 첫날 선물
+          'yut': <String, dynamic>{'n': 0, 'pos': 'o0', 'rt': '', 'laps': 0, 'd': '', 'dl': '', 'bat': 0, 'kc': 0, 'shop': 0},
+          'bok': <String, dynamic>{'n': 0, 'free': ''},
+          'first': 0,
         };
     final def = d();
     bool sameType(Object? a, Object? b) => (a is num && b is num) || (a is String && b is String) || (a is Map && b is Map) || (a is bool && b is bool);
@@ -302,7 +468,7 @@ extension EventCalc on GameCalc {
       final v = em[k];
       if (v == null || !sameType(v, def[k]) || v is List) em[k] = def[k];
     }
-    for (final k in const ['day', 'boss', 'seen', 'xm', 'mg']) {
+    for (final k in const ['day', 'boss', 'seen', 'xm', 'mg', 'yut', 'bok']) {
       final sub = em[k] as Map, dd = def[k] as Map;
       for (final j in dd.keys) {
         final v = sub[j];
@@ -332,6 +498,16 @@ extension EventCalc on GameCalc {
     mg['n'] = cnt(mg['n']);
     mg['best'] = cnt(mg['best']);
     em['hi'] = cnt(em['hi']);
+    // 신년축제 (웹과 같게): 윷·바퀴·복주머니 0~9999 · 말은 판 위 칸만 · 대각선은 '', 'a', 'b'
+    final y = em['yut'] as Map, bk = em['bok'] as Map;
+    y['n'] = math.min(9999, cnt(y['n']));
+    y['laps'] = math.min(9999, cnt(y['laps']));
+    y['bat'] = cnt(y['bat']);
+    y['shop'] = cnt(y['shop']);
+    if (!(asNum(y['kc']) >= 0)) y['kc'] = 0;
+    if (!yutCells.containsKey(y['pos'])) y['pos'] = 'o0';
+    if (!const ['', 'a', 'b'].contains(y['rt'])) y['rt'] = '';
+    bk['n'] = math.min(9999, cnt(bk['n']));
     final shop = em['shop'] as Map;
     for (final k in shop.keys.toList()) {
       var lim = 1 << 30;
@@ -353,6 +529,13 @@ extension EventCalc on GameCalc {
         b['d'] = t;
         b['n'] = 0;
       }
+    }
+    final y = e['yut'] as Map?;
+    if (y != null && y['d'] != t) {
+      y['d'] = t;
+      y['bat'] = 0;
+      y['kc'] = 0;
+      y['shop'] = 0;
     }
     return e;
   }
@@ -381,15 +564,30 @@ extension EventCalc on GameCalc {
   }
 
   // ── 전투 눈송이: 처치 25마리마다 1, 하루 100 (방치 포함) ──
-  /// 웹 evKill(n): 켜 둔 전투 처치. 돌려주는 값 = 이번에 얻은 재화 수 (화면 「❄ +1」)
-  int evKill([int n = 1]) {
+  /// 웹 evKill(n): 켜 둔 전투 처치. 돌려주는 값 = 이번에 얻은 재화 수 (화면 「❄ +1」).
+  /// 신년축제 윷은 [onYut] 로 알려 줌 (화면 「🎲 윷 +1」)
+  int evKill([int n = 1, void Function(EventDef e, int yut)? onYut]) {
     if (!truthy(s.raw['started']) || !evOpen()) return 0;
     var got = 0;
     for (final e in evList()) {
       final bat = e.bat;
       if (bat == null || evPhase(e) != 'on') continue;
       final x = evToday(evS(e.id)), day = x['day'] as Map, per = asNum(bat['per']), cap = asNum(bat['cap']);
-      if (asNum(day['bat']) >= cap || evBack(x)) continue;
+      if (evBack(x)) continue;
+      // 신년축제 윷: 켜 둔 사냥 마물 100마리마다 1 (하루 2) — 방치 처치는 세지 않음
+      final yd = e.yut, y = x['yut'] as Map;
+      if (yd != null && asNum(y['bat']) < yd.cap) {
+        var yg = 0;
+        y['kc'] = asNum(y['kc']) + n;
+        while (asNum(y['kc']) >= yd.per && asNum(y['bat']) < yd.cap) {
+          y['kc'] = asNum(y['kc']) - yd.per;
+          y['bat'] = asNum(y['bat']) + 1;
+          y['n'] = asNum(y['n']) + 1;
+          yg++;
+        }
+        if (yg > 0) onYut?.call(e, yg);
+      }
+      if (asNum(day['bat']) >= cap) continue;
       evTouch(x);
       day['kc'] = asNum(day['kc']) + n;
       while (asNum(day['kc']) >= per && asNum(day['bat']) < cap) {
@@ -464,7 +662,8 @@ extension EventCalc on GameCalc {
   }
 
   // ── 상점 ──
-  int evShopLeft(EventDef e, EvShopItem it) => it.lim - orNum(asMap(evS(e.id)['shop'])?[it.k], 0).toInt();
+  int evShopLeft(EventDef e, EvShopItem it) =>
+      it.lim - (it.day ? asNum((evToday(evS(e.id))['yut'] as Map)['shop']).toInt() : orNum(asMap(evS(e.id)['shop'])?[it.k], 0).toInt());
 
   /// 테두리·배지는 이미 가진 사람에게는 「받음」 (웹 evShopOwned)
   bool evShopOwned(EvShopItem it) => it.r.any((r) => (r['k'] == 'frame' && pfHas(r['id'] as String)) || (r['k'] == 'badge' && bdHas(r['id'] as String)));
@@ -498,7 +697,7 @@ extension EventCalc on GameCalc {
 
   // ── 미니게임 「선물 배달」 ──
   /// 판을 할 수 있는 때 (크리스마스 주간, 웹 evMgOn)
-  bool evMgOn(EventDef e) => e.mg != null && mgEvs[e.mg] != null && (evXmas(e) || (EvClock.demo != null && EvClock.demo != 'snow' && e.id == evMain));
+  bool evMgOn(EventDef e) => e.mg != null && mgEvs[e.mg] != null && (evXmas(e) || (const ['xmas', 'mg', 'mgrank'].contains(EvClock.demo) && e.id == evMain));
 
   /// 탭을 보일 때 (기록 시작 뒤 ~ 상점이 닫힐 때까지, 웹 evMgShow)
   bool evMgShow(EventDef e) => e.mg != null && mgEvs[e.mg] != null && evNow >= (evT(mgEvs[e.mg]!.from) ?? 0) && const ['on', 'shop'].contains(evPhase(e));
@@ -515,8 +714,69 @@ extension EventCalc on GameCalc {
     final x = evToday(evS(e.id));
     if (evBack(x)) return false;
     final t = evDay(), xm = x['xm'] as Map;
-    return evAttCan(e) || (e.boss != null && evTriesLeft(e) > 0) || (evXmas(e) && (!truthy(asMap(xm['gift'])?[t]) || xm['tree'] != t || evMgLeft(e) > 0));
+    return evAttCan(e) ||
+        (e.boss != null && evTriesLeft(e) > 0) ||
+        (evXmas(e) && (!truthy(asMap(xm['gift'])?[t]) || xm['tree'] != t || evMgLeft(e) > 0)) ||
+        (e.yut != null && asNum((x['yut'] as Map)['n']) > 0) ||
+        (e.bok.isNotEmpty && bokFreeCan(e, x));
   }
+
+  // ── 신년축제: 윷놀이 판 · 복주머니 · 새해 첫날 · 설날 ──
+  /// 윷을 던질 수 있는 때 (웹 yutCan)
+  bool yutCan(EventDef e) => e.yut != null && evPhase(e) == 'on' && evOpen();
+
+  /// 오늘 무료 복주머니를 받을 수 있는지 (웹 bokFreeCan)
+  bool bokFreeCan(EventDef e, Map<String, dynamic> x) => e.bok.isNotEmpty && evPhase(e) == 'on' && evOpen() && (x['bok'] as Map)['free'] != evDay() && !evBack(x);
+
+  /// 복주머니 하나 고르기 (웹 bokPick: 0~100 사이 수로 확률표를 차례로 뺌)
+  List<Map<String, dynamic>> bokPick(EventDef e, num Function() rnd) {
+    var x = rnd() * 100;
+    for (final (p, r) in e.bok) {
+      if (x < p) return r;
+      x -= p;
+    }
+    return e.bok.first.$2;
+  }
+
+  /// 오늘이 새해 첫날인지 (웹 evFirstDayNow: 미리보기 newyear1st 는 늘 첫날)
+  bool evFirstDayNow(EventDef? e) => e?.first != null && evDay() == (EvClock.demo == 'newyear1st' ? evDay() : e!.first!['day']);
+
+  /// 새해 첫날 선물을 받을 수 있는지 (웹 evFirstCan)
+  bool evFirstCan(EventDef e) => e.first != null && evPhase(e) == 'on' && evOpen() && evFirstDayNow(e) && !truthy(evS(e.id)['first']) && !evBack(evS(e.id));
+
+  /// 전투 하늘 소원 등불 이벤트 (웹 evSkyE — 효과 줄이기 확인은 화면 쪽)
+  EventDef? evSkyE() {
+    if (!evOpen()) return null;
+    for (final e in evts.values) {
+      if (e.sky != null && evPhase(e) == 'on') return e;
+    }
+    return null;
+  }
+
+  /// 설날 날짜 (웹 seolDates): 서버 줄이 있으면 그 값, 없으면 표의 기본값
+  ({num start, num end}) seolDates() {
+    Map<String, dynamic>? r;
+    for (final x in EvClock.rows ?? const <Map<String, dynamic>>[]) {
+      if (x['id'] == seolDef.id) r = x;
+    }
+    num pick(Object? a, Object? b) => (evT(a) ?? evT(b) ?? double.nan);
+    var d = (start: pick(r?['start_at'], seolDef.start), end: pick(r?['end_at'], seolDef.end));
+    if (EvClock.demo == 'seol') {
+      final n = evNow;
+      d = (start: n - 864e5, end: n + 2 * 864e5);
+    }
+    return d;
+  }
+
+  /// 설날 사흘 중인지 (웹 seolOn)
+  bool seolOn() {
+    if (!evOpen()) return false;
+    final d = seolDates(), t = evNow;
+    return t >= d.start && t < d.end;
+  }
+
+  /// 마르타의 떡국: 설날 동안 골드 +30% (웹 evGoldMul — 사냥·방치·시간당 골드)
+  num evGoldMul() => seolOn() ? 1 + seolDef.gold : 1;
 
   // ── 외형 ──
   Map<String, dynamic> get _skins => asMap(s.raw['skins']) ?? (s.raw['skins'] = <String, dynamic>{});
@@ -555,15 +815,23 @@ extension EventCalc on GameCalc {
 extension EventAct on GameActions {
   /// 웹 evGive(id, list): 보상을 넣고 보여 줄 줄을 돌려줌
   List<EvRow> evGive(String id, List<Map<String, dynamic>> list) {
-    final e = evts[id]!;
+    final e = evts[id]; // 설날(seol2027)은 이벤트 표에 없음 — 재화·윷 없이 선물만
     attA();
     final rows = <EvRow>[];
     for (final r in list) {
       final k = r['k'];
-      if (k == 'sf') {
+      if (k == 'sf' && e != null) {
         final x = c.evS(id);
         x['sf'] = asNum(x['sf']) + asNum(r['n']);
-        rows.add(EvRow('sf', '${e.curN} +${asNum(r['n']).toInt()}', img: e.curImg));
+        rows.add(EvRow('sf', '${e.curN} +${fmt(asNum(r['n']))}', img: e.curImg));
+      } else if (k == 'yut' && e != null) {
+        final y = c.evS(id)['yut'] as Map;
+        y['n'] = asNum(y['n']) + asNum(r['n']);
+        rows.add(EvRow('yut', '윷 +${asNum(r['n']).toInt()}', sub: '윷놀이 탭에서 던져요', img: 'assets/game/event/yut_front.png'));
+      } else if (k == 'bok' && e != null) {
+        final b = c.evS(id)['bok'] as Map;
+        b['n'] = asNum(b['n']) + asNum(r['n']);
+        rows.add(EvRow('bok', '복주머니 +${asNum(r['n']).toInt()}', sub: '복주머니 탭에서 열어요', img: 'assets/game/ui/item_bok.png'));
       } else if (k == 'evcard') {
         final cid = r['id'] as String, n = asNum(r['n']).toInt();
         final cards = asMap(s.raw['cards']) ?? (s.raw['cards'] = <String, dynamic>{});
@@ -661,8 +929,13 @@ extension EventAct on GameActions {
     if (it.r.any((r) => r['k'] == 'evcard' && c.recStar(r['id'] as String) >= c.starMax(r['id'] as String))) return (err: '별을 모두 모았어요', rows: const []);
     if (asNum(x['sf']) < it.p) return (err: '${e.curN}이(가) 부족해요', rows: const []);
     x['sf'] = asNum(x['sf']) - it.p;
-    final shop = x['shop'] as Map;
-    shop[k] = orNum(shop[k], 0) + 1;
+    if (it.day) {
+      final y = c.evToday(x)['yut'] as Map;
+      y['shop'] = asNum(y['shop']) + 1;
+    } else {
+      final shop = x['shop'] as Map;
+      shop[k] = orNum(shop[k], 0) + 1;
+    }
     return (err: null, rows: evGive(id, it.r));
   }
 
@@ -696,6 +969,131 @@ extension EventAct on GameActions {
     c.evTouch(x);
     final opts = e.xm!['tree'] as List, r = _ml(opts[(rng.next() * opts.length).floor()]);
     return (err: null, rows: evGive(e.id, r));
+  }
+
+  // ── 신년축제 ──
+  /// 윷 하나 던지기 (웹 yutThrow) → 결과 또는 null (던질 수 없음). 보상은 아직 안 줌
+  YutThrow? yutThrow(String id, [num Function()? rnd]) {
+    final e = evts[id];
+    if (e == null) return null;
+    final x = c.evToday(c.evS(id)), y = x['yut'] as Map, yd = e.yut;
+    if (yd == null || !c.yutCan(e) || c.evBack(x) || asNum(y['n']) <= 0) return null;
+    rnd ??= rng.next;
+    var flat = 0;
+    for (var i = 0; i < 4; i++) {
+      if (rnd() < .5) flat++;
+    }
+    final res = yutRes[flat], from = y['pos'] as String, mv = yutMove(from, y['rt'] as String, res.m), end = mv.path.last;
+    y['n'] = asNum(y['n']) - 1;
+    final got = <Map<String, dynamic>>[];
+    var lap = 0;
+    if (end == 'END') {
+      y['laps'] = asNum(y['laps']) + 1;
+      lap = asNum(y['laps']).toInt();
+      y['pos'] = 'o0';
+      y['rt'] = '';
+      got.addAll([...yd.lap, ...?yd.laps[lap]]);
+    } else {
+      y['pos'] = end;
+      y['rt'] = mv.rt;
+      got.addAll(yutCells[end]!.r ?? const []);
+    }
+    if (res.more) y['n'] = asNum(y['n']) + 1; // 윷·모: 한 번 더
+    c.evTouch(x);
+    return YutThrow(res, flat, from, mv.path, end, lap, got);
+  }
+
+  /// 윷 던지기 (웹 yutGo): all 이면 가진 윷(한 번 더·모서리 칸 윷 포함)을 한꺼번에.
+  /// → 알림 글, 또는 (한 번 결과 | 모두 던진 횟수·결과별 수·바퀴·모서리 윷) + 받은 줄
+  ({String? err, YutThrow? one, int n, Map<String, int> cnt, int laps, int yg, List<EvRow> rows}) yutGo(String id, bool all, [num Function()? rnd]) {
+    const no = <EvRow>[];
+    final e = evts[id]!, x = c.evToday(c.evS(id)), y = x['yut'] as Map;
+    ({String? err, YutThrow? one, int n, Map<String, int> cnt, int laps, int yg, List<EvRow> rows}) fail(String m) =>
+        (err: m, one: null, n: 0, cnt: const {}, laps: 0, yg: 0, rows: no);
+    if (c.evBack(x)) return fail(evBackMsg);
+    if (!c.yutCan(e)) return fail('윷놀이는 ${e.n} 기간에만 던질 수 있어요');
+    if (asNum(y['n']) <= 0) return fail('윷이 없어요. 매일 접속·사냥·출석·${e.shopN}에서 얻어요');
+    if (!all) {
+      final r = yutThrow(id, rnd);
+      if (r == null) return fail('');
+      return (err: null, one: r, n: 1, cnt: {r.res.n: 1}, laps: r.lap > 0 ? 1 : 0, yg: 0, rows: evGive(id, r.got));
+    }
+    final got = <Map<String, dynamic>>[], cnt = <String, int>{};
+    var n = 0, laps = 0, yg = 0;
+    for (var k = 0; k < 2000; k++) {
+      final r = yutThrow(id, rnd);
+      if (r == null) break;
+      n++;
+      cnt[r.res.n] = (cnt[r.res.n] ?? 0) + 1;
+      if (r.lap > 0) laps++;
+      // 모서리 칸 윷은 바로 넣어서 이어서 던짐
+      for (final g in r.got) {
+        if (g['k'] == 'yut') {
+          y['n'] = asNum(y['n']) + asNum(g['n']);
+          yg += asNum(g['n']).toInt();
+        } else {
+          got.add(g);
+        }
+      }
+    }
+    return (err: null, one: null, n: n, cnt: cnt, laps: laps, yg: yg, rows: evGive(id, evSum(got)));
+  }
+
+  /// 복주머니 (웹 bokGo): k = 'free'(오늘 무료 받기) · 'one' · 'all' → 알림 글 또는 연 개수·받은 줄
+  ({String? err, int n, List<EvRow> rows}) bokGo(String id, String k, [num Function()? rnd]) {
+    final e = evts[id]!, x = c.evToday(c.evS(id)), b = x['bok'] as Map;
+    if (c.evBack(x)) return (err: evBackMsg, n: 0, rows: const []);
+    if (k == 'free') {
+      if (!c.bokFreeCan(e, x)) return (err: '오늘 무료 복주머니는 받았어요. 내일 또 생겨요', n: 0, rows: const []);
+      b['free'] = c.evDay();
+      b['n'] = asNum(b['n']) + 1;
+      c.evTouch(x);
+      return (err: null, n: 1, rows: const []);
+    }
+    if (!const ['on', 'shop'].contains(c.evPhase(e))) return (err: '', n: 0, rows: const []);
+    if (asNum(b['n']) <= 0) return (err: '복주머니가 없어요', n: 0, rows: const []);
+    final n = k == 'all' ? asNum(b['n']).toInt() : 1, got = <Map<String, dynamic>>[];
+    for (var i = 0; i < n; i++) {
+      got.addAll(c.bokPick(e, rnd ?? rng.next));
+    }
+    b['n'] = asNum(b['n']) - n;
+    return (err: null, n: n, rows: evGive(id, evSum(got)));
+  }
+
+  /// 매일 접속 윷 (웹 yutDaily: 기간 중 그날 처음) → 받은 수 (0 이면 없음)
+  int yutDaily(EventDef e) {
+    final yd = e.yut;
+    if (yd == null || !c.yutCan(e)) return 0;
+    final x = c.evToday(c.evS(e.id)), y = x['yut'] as Map, t = c.evDay();
+    if (c.evBack(x) || y['dl'] == t) return 0;
+    y['dl'] = t;
+    y['n'] = asNum(y['n']) + yd.login;
+    c.evTouch(x);
+    return yd.login;
+  }
+
+  /// 새해 첫날 선물 (웹 evFirstSheet 의 보상 부분) → 받은 줄 또는 null
+  List<EvRow>? evFirstTake(String id) {
+    final e = evts[id];
+    if (e == null) return null;
+    final x = c.evS(id); // 웹처럼 먼저 저장 칸을 만듦 (evFirstSheet 의 e = evS(id))
+    if (!c.evFirstCan(e)) return null;
+    x['first'] = 1;
+    c.evTouch(x);
+    return evGive(id, [..._ml(e.first!['r']), const {'k': 'badge', 'id': 'firstday'}]);
+  }
+
+  /// 설날 오늘 선물 (웹 seolCheck 의 보상 부분) → (처음 받는 날인지, 받은 줄) 또는 null
+  ({bool first, List<EvRow> rows})? seolTake() {
+    if (!c.seolOn()) return null;
+    var sl = s.raw['seol'];
+    if (sl is! Map) sl = s.raw['seol'] = <String, dynamic>{'d': <String, dynamic>{}, 'hi': 0};
+    if (sl['d'] is! Map) sl['d'] = <String, dynamic>{};
+    final d = sl['d'] as Map, t = c.evDay();
+    if (truthy(d[t]) || dnum(t) < asNum(sl['hi'] ?? 0)) return null;
+    d[t] = 1;
+    sl['hi'] = math.max(asNum(sl['hi'] ?? 0).toInt(), dnum(t));
+    return (first: d.length == 1, rows: evGive(seolDef.id, seolDef.r));
   }
 }
 

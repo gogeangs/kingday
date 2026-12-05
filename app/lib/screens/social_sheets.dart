@@ -25,7 +25,7 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'attend_sheet.dart';
 import 'settings_sheet.dart';
-import 'stage_overlay.dart' show EventFab, eventFabOn;
+import 'stage_overlay.dart' show EventFab, eventFabOn, eventFab2On;
 
 // 선물 배달 화면·결과 창·외형 창: game/controller_mg.dart(controller.dart 의 part)가 쓰도록 여기서 내보냄
 export 'minigame_screen.dart' show MgEnd, MgHost, MgPlan, MgResultBody, MinigameScreen, SkinSheetBody;
@@ -179,6 +179,7 @@ class SocialFabs extends StatelessWidget {
       return Column(mainAxisSize: MainAxisSize.min, children: [
         if (lm > 0) ...[_btn('icon_mail', () => openMail(g), Positioned(top: -5, right: -5, child: CountDot(lm)), '우편'), const SizedBox(height: 4)],
         if (eventFabOn(g)) ...[const SizedBox(height: 4), EventFab(g)],
+          if (eventFab2On(g)) ...[const SizedBox(height: 4), EventFab(g, second: true)],
         if (att != null) ...[const SizedBox(height: 4), att],
       ]);
     }
@@ -210,6 +211,7 @@ class SocialFabs extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           if (eventFabOn(g)) ...[const SizedBox(height: 4), EventFab(g)],
+          if (eventFab2On(g)) ...[const SizedBox(height: 4), EventFab(g, second: true)],
           if (att != null) ...[const SizedBox(height: 4), att],
         ]);
       },

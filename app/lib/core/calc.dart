@@ -68,6 +68,10 @@ class GameCalc {
   bool Function()? spiceProbe;
   bool get _spice => spiceProbe?.call() ?? false;
 
+  /// 몽글이 「포근한 양털 구름」 원정대 공격 속도 배수 (신년축제, 웹 SKX.wool·woolK). 전투 시뮬레이션이 [woolProbe] 로 알려 준다.
+  num Function()? woolProbe;
+  num get _wool => woolProbe?.call() ?? 1;
+
   // ───────────── 영지 ─────────────
   /// 마지막 지역 다음(사냥터)은 마지막 지역에 머묾 (웹 region: % 대신 최댓값)
   static RegionDef region(int st) => regions[regionIndex(st)];
@@ -375,7 +379,7 @@ class GameCalc {
     return Stats(
       (base.atk * g + gs.a * bless) * (1 + .08 * s.bldLv('apiary')) * (buff('atk') ? 1.2 : 1) * m * trAtk() * this.vBrave() * _ulA * p2Atk(),
       (base.hp * g + gs.h * bless) * (1 + .05 * s.bldLv('diner')) * m * trHp() * this.vHp() * _stew * p2Hp(),
-      base.aps! * (buff('spd') ? 1.2 : 1) * (_bake ? 1.3 : 1) * _ulS,
+      base.aps! * (buff('spd') ? 1.2 : 1) * (_bake ? 1.3 : 1) * _ulS * _wool /* 몽글이 (신년축제) */,
       .05 + (buff('crit') ? .1 : 0),
     );
   }
@@ -551,7 +555,7 @@ class GameCalc {
   /// goldRate(): 지금 영지에서 1초에 버는 골드(추정)
   num goldRate() {
     final tpk = monHp(s.stage, false) / math.max(1, _dps()) + 1.2;
-    return reward(s.stage, false) / tpk * memMul() * allyGold();
+    return reward(s.stage, false) / tpk * memMul() * allyGold() * evGoldMul();
   }
 
   /// goldX(x): 황금 이삭 → 골드 바꾸기
@@ -560,7 +564,7 @@ class GameCalc {
   /// 방치 보상: sec초 동안의 골드 (방치 보상·탑 보급·고블린 금고가 같이 씀, 웹 idleGold)
   num idleGold(num sec) {
     final tpk = monHp(fightSt(), false) / _dps() + 1.2;
-    return sec / tpk * reward(fightSt(), false) * .5 * memMul() * this.vIdle() * vpDok() * allyGold();
+    return sec / tpk * reward(fightSt(), false) * .5 * memMul() * this.vIdle() * vpDok() * allyGold() * evGoldMul(); // 설날 떡국 (웹 evGoldMul)
   }
 
 

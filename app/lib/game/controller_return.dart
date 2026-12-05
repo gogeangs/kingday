@@ -18,7 +18,14 @@ extension GameReturnX on GameController {
     // 눈꽃제: 방치 처치도 눈송이 (하루 100까지, 웹 offline 의 evIdle)
     if (sec >= 60) {
       final sf = calc.evIdle(sec);
-      if (sf > 0) queue((_) async => toast('❄ 쉬는 동안 눈송이 +$sf'));
+      EventDef? e;
+      for (final x in calc.evList()) {
+        if (x.bat != null && calc.evPhase(x) == 'on') {
+          e = x;
+          break;
+        }
+      }
+      if (sf > 0 && e != null) queue((_) async => toast('${e!.sym ?? '❄'} 쉬는 동안 ${e.curN} +$sf'));
     }
     final r = calc.offlineReward();
     if (r.gold <= 0) return;

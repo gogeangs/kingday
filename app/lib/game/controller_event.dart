@@ -6,6 +6,9 @@ part of 'controller.dart';
 final _evDayK = Expando<String>('evDay');
 final _evGiftQ = Expando<bool>('evGiftQ');
 
+/// 새해 첫날 선물 창을 줄 세웠는지 (웹 evFirstQ)
+final _evFirstQ = Expando<bool>('evFirstQ');
+
 /// 서버 날짜를 읽을 때 (시작 1.8초 뒤, 웹 setTimeout(evFetch, 1800)) — 타이머 대신 0.4초 주기에서 확인
 final _evFetchAt = Expando<int>('evFetchAt');
 
@@ -56,7 +59,26 @@ extension GameEventX on GameController {
       if (ph == 'on' && !truthy(seen['start'])) {
         seen['start'] = 1;
         save();
-        scene('정기 이벤트', '${e.n}가 열렸어요', e.line('start'), '이벤트 보기', illust: e.art['illust'], onGo: () => queueEventSheet(this, e.id));
+        final first = calc.evFirstCan(e);
+        scene('정기 이벤트', '${e.n}가 열렸어요', e.line('start'), '이벤트 보기', illust: e.art['illust'], onGo: () {
+          if (calc.evFirstCan(e)) {
+            // 1/1: 새해 첫날 선물 → 이벤트 창 (웹 sceneQ.unshift 두 번)
+            queueFirst((ctx) async {
+              await _evFirstShow(ctx, e.id);
+              queueEventSheet(this, e.id);
+            });
+          } else {
+            queueEventSheet(this, e.id);
+          }
+        });
+        // 버튼 말고 다른 길(뒤로 가기 등)로 장면을 닫아도 첫날 선물은 받게 (이미 받았으면 아무것도 안 함)
+        if (first) queue((ctx) => _evFirstShow(ctx, e.id));
+      } else if (ph == 'on' && calc.evFirstCan(e) && _evFirstQ[this] != true) {
+        _evFirstQ[this] = true;
+        queue((ctx) {
+          _evFirstQ[this] = false;
+          return _evFirstShow(ctx, e.id);
+        });
       } else if (ph == 'shop' && !truthy(seen['end'])) {
         seen['end'] = 1;
         seen['start'] = 1;
@@ -65,8 +87,42 @@ extension GameEventX on GameController {
       }
       evXmasCheck(e);
       evWarnCheck(e);
+      evYutDaily(e);
     }
     evMgResultCheck(); // 선물 배달 랭킹 결과 창 (웹 evScenes 의 evMgResult, controller_mg.dart)
+    evSeolCheck();
+  }
+
+  /// 매일 접속 윷 (웹 yutDaily): 신년축제 기간 중 그날 처음
+  void evYutDaily(EventDef e) {
+    final n = acts.yutDaily(e);
+    if (n <= 0) return;
+    save();
+    queue((_) async => toast('🎲 오늘의 윷 +$n · ${e.n} 윷놀이에서 던져요'));
+  }
+
+  /// 새해 첫날 선물 창 (웹 evFirstSheet)
+  Future<void> _evFirstShow(BuildContext ctx, String id) async {
+    final e = evts[id];
+    if (e == null) return;
+    final rows = act((a) => a.evFirstTake(id));
+    if (rows == null) return;
+    save();
+    haptic(const [30, 40, 70]);
+    sound('gem');
+    await showKdSheet<void>(ctx, builder: (c) => evFirstBody(c, e, rows));
+  }
+
+  /// 설날 보너스 (웹 seolCheck): 사흘 동안 그날 처음 들어오면 선물 창
+  void evSeolCheck() {
+    final r = act((a) => a.seolTake());
+    if (r == null) return;
+    save();
+    queue((ctx) async {
+      haptic(const [30, 40, 70]);
+      sound('gem');
+      await showKdSheet<void>(ctx, builder: (c) => evSeolBody(c, this, r.first, r.rows));
+    });
   }
 
   /// 0.4초마다 (웹 evHud 의 날짜 바뀜): 날이 바뀌면 크리스마스 선물·눈송이 사라짐 알림
@@ -83,7 +139,9 @@ extension GameEventX on GameController {
     for (final e in calc.evList()) {
       evXmasCheck(e);
       evWarnCheck(e);
+      evYutDaily(e);
     }
+    evSeolCheck();
   }
 
   /// 크리스마스 주간 (웹 evXmasCheck): 오늘 들어옴 기록 → 첫날 산타 피트 장면 → 오늘 선물 창
@@ -130,12 +188,12 @@ extension GameEventX on GameController {
     seen['warn'] = calc.evDay();
     save();
     final n = math.max(1, left.ceil());
-    queue((_) async => toast('❄ ${e.curN}이(가) $n일 뒤 사라져요. ${e.shopN}에서 써 주세요'));
+    queue((_) async => toast('${e.sym ?? '❄'} ${e.curN}이(가) $n일 뒤 사라져요. ${e.shopN}에서 써 주세요'));
   }
 
-  /// 상단 눈꽃제 버튼 (웹 evBtnTap): 영지 10 전이면 안내, 아니면 이벤트 창
-  void evBtnTap() {
-    final e = calc.evCur();
+  /// 상단 이벤트 버튼 (웹 evBtnTap): 영지 10 전이면 안내, 아니면 이벤트 창. id = 누른 버튼의 이벤트 (버튼 두 개일 때)
+  void evBtnTap([String? id]) {
+    final e = (id != null ? evts[id] : null) ?? calc.evCur();
     if (e == null) return;
     haptic(const [8]);
     if (!calc.evOpen()) {
