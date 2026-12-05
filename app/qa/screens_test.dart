@@ -10,11 +10,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:kingday/battle/sim.dart';
+import 'package:kingday/core/calc.dart';
+import 'package:kingday/core/boss_ready.dart';
 import 'package:kingday/core/event.dart';
 import 'package:kingday/core/save_store.dart';
 import 'package:kingday/core/server.dart';
 import 'package:kingday/game/controller.dart';
 import 'package:kingday/main.dart';
+import 'package:kingday/screens/battle_ui.dart';
 import 'package:kingday/screens/challenge_sheet.dart';
 import 'package:kingday/screens/event_sheet.dart';
 import 'package:kingday/screens/pt_page.dart';
@@ -121,7 +125,7 @@ Future<void> _fonts() async {
 void main() {
   setUpAll(_fonts);
 
-  for (final save in ['new', 'late', 'p2', 'snow', 'newyear']) {
+  for (final save in ['new', 'late', 'p2', 'snow', 'newyear', 'battle']) {
     testWidgets('화면 캡처 · $save', (tester) async {
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = const Size(_w * 2, _h * 2);
@@ -140,7 +144,9 @@ void main() {
                   ? _snow()
                   : save == 'newyear'
                       ? _ny()
-                      : _late());
+                      : save == 'battle'
+                          ? _snow()
+                          : _late());
       final store = await SaveStore.open();
       final g = GameController(
         store: store,
@@ -189,6 +195,93 @@ void main() {
       await shot('title');
       await tester.tap(find.text('게임 시작'));
       await frames(8);
+      if (save == 'battle') {
+        // 전투 화면 개선 A~D (claude/PROTO_BATTLE_UI.md): 평소 · 성주전 · 큰 공격 경고 · 화력 알림 · 졌을 때 창 · 폭 320~430
+        for (var i = 0; i < 25; i++) {
+          final nav = g.navKey.currentState!;
+          if (nav.canPop()) nav.pop();
+          await frames(3);
+        }
+        g.state.wave = 6;
+        await frames(30);
+        for (var i = 0; i < 10; i++) {
+          final nav = g.navKey.currentState!;
+          if (nav.canPop()) nav.pop();
+          await frames(3);
+        }
+        await shot('bt_normal');
+        g.setTab(GameTab.up);
+        await frames(2);
+        g.state.up['atk'] = (g.state.up['atk'] as num) + 400;
+        g.state.lv['haral'] = (g.state.lv['haral'] as num) + 30;
+        g.setTab(null);
+        for (var i = 0; i < 20 && g.pwrCardNow == null; i++) {
+          final nav = g.navKey.currentState!;
+          if (nav.canPop()) nav.pop();
+          await frames(3);
+        }
+        await shot('bt_power');
+        g.state.wave = 10;
+        g.sim.mons = [];
+        g.sim.spawnT = 0;
+        await frames(3);
+        for (final m in g.sim.mons) {
+          if (m.boss) m.hp = m.max = m.max * 1e4; // 캡처용: 성주가 바로 쓰러지지 않게
+        }
+        await frames(40);
+        for (var i = 0; i < 6; i++) {
+          final nav = g.navKey.currentState!;
+          if (nav.canPop()) nav.pop();
+          await frames(2);
+        }
+        g.sim.say('q', '성주다! 정신 차려라, 주인!');
+        await frames(4);
+        await shot('bt_boss');
+        g.sim.bigW = BigWarn('봉인의 파동', 2);
+        await frames(2);
+        await shot('bt_bigwarn');
+        g.sim.bigW = null;
+        final st = g.calc.fightSt();
+        g.calc.bossLossRec(GameCalc.monHp(st, true) * .37, GameCalc.monHp(st, true), 0);
+        g.calc.bossLossRec(GameCalc.monHp(st, true) * .37, GameCalc.monHp(st, true), 0);
+        g.queue((ctx) => showKdSheet<void>(ctx, builder: (c) => bossLossBody(g, c, BossLossEvent(st, 2, .37, 'margo'))));
+        await frames();
+        await shot('bt_loss');
+        await close();
+        for (final w in [320.0, 360.0, 390.0, 430.0]) {
+          tester.view.physicalSize = Size(w * 2, _h * 2);
+          g.state.wave = 4;
+          g.sim.mons = [];
+          await frames(25);
+          await shot('bt_normal_w${w.round()}');
+          g.state.wave = 10;
+          g.sim.mons = [];
+          g.sim.spawnT = 0;
+          await frames(3);
+          for (final m in g.sim.mons) {
+            if (m.boss) m.hp = m.max = m.max * 1e4;
+          }
+          await frames(35);
+          for (var i = 0; i < 6; i++) {
+            final nav = g.navKey.currentState!;
+            if (nav.canPop()) nav.pop();
+            await frames(2);
+          }
+          g.sim.bigW = BigWarn('봉인의 파동', 2);
+          await frames(2);
+          await shot('bt_boss_w${w.round()}');
+          g.sim.bigW = null;
+          g.queue((ctx) => showKdSheet<void>(ctx, builder: (c) => bossLossBody(g, c, BossLossEvent(st, 3, .42, 'bron'))));
+          await frames();
+          await shot('bt_loss_w${w.round()}');
+          await close();
+        }
+        tester.view.physicalSize = const Size(_w * 2, _h * 2);
+        await tester.pumpWidget(const SizedBox());
+        g.dispose();
+        await tester.pump(const Duration(seconds: 3));
+        return;
+      }
       if (save == 'newyear') {
         // 신년축제: 시작 장면 → (버튼) 새해 첫날 선물 → 이벤트 창 · 전투 하늘 등불·버튼 두 개 · 4탭 · 던지기 · 모두 던지기 ·
         // 복주머니 · 확률 2곳 · 출석 · 상점 · 몽글이 합류 · 설날 선물·떡국 · 폭 320~430

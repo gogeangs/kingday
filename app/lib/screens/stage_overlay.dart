@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../battle/sim.dart';
 import '../core/calc.dart';
+import '../core/boss_ready.dart';
 import '../core/challenge.dart';
 import '../core/data.dart';
 import '../core/event.dart';
@@ -14,6 +15,7 @@ import '../core/fmt.dart';
 import '../core/js.dart';
 import '../core/village.dart';
 import '../game/controller.dart';
+import 'battle_ui.dart';
 import '../ui/fx.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
@@ -49,7 +51,11 @@ class StageTop extends StatelessWidget {
       label = '${dunDef(h.k).n} · 단계 ${h.l}';
       sub = '⏱ ${mmss(math.max(0, h.t))} · ${h.kills}마리${h.pm >= pkShow ? ' · 추억 ×${pmText(h.pm)}' : ''}';
     }
-    final gd = g.state.raw['guideOff'] == true ? null : g.calc.guideNow();
+    // 전투 B-1: 성주전 동안은 영지 표시줄 대신 큰 성주 체력 막대 (도전 모드는 그대로)
+    final bossOn = boss != null && h == null;
+    final hold = h == null && boss == null && st <= land && s.wave >= 9 && g.calc.bossHold(g.calc.fightSt(), goNow: g.sim.bossGoNow);
+    final waveTx = h != null || boss != null ? '' : st > land ? '사냥터' : '웨이브 ${math.min(10, s.wave + 1)}/10 · ${hold ? '성주 대기' : '다음 성주'}';
+    final pc = g.pwrCardNow, bw = bigWarnView(g);
     // 오른쪽 위에 우편함·랭킹 버튼이 있으면 그만큼 비움 (웹 .ovtop padding-inline:8px 58px)
     return Padding(
         padding: const EdgeInsets.fromLTRB(8, 0, 58, 0), // 오른쪽 위 버튼 줄(상점은 늘 있음)
@@ -57,7 +63,7 @@ class StageTop extends StatelessWidget {
           children: [
             // .toprow: 영지 표시줄 + 다음 할 일
             Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 6, children: [
-            IgnorePointer(child: Container(
+            if (!bossOn) IgnorePointer(child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(colors: [Color(0xE00A0E1A), Color(0xD1141A29)], begin: Alignment.topCenter, end: Alignment.bottomCenter),
@@ -74,7 +80,14 @@ class StageTop extends StatelessWidget {
                           style: KdText.body(11.5, color: pill != null ? const Color(0xFFFFE08A) : KdColors.muted, height: 1.2, weight: pill != null ? FontWeight.w700 : FontWeight.w400)),
                   ]),
                 ),
-                if (h == null) ...[const SizedBox(width: 8), _pips(s.wave, boss != null, st <= land)],
+                if (h == null) ...[
+                  const SizedBox(width: 8),
+                  // 전투 A-1: 웨이브 10칸 + 성주 칸 · 「웨이브 7/10 · 다음 성주」
+                  Column(mainAxisSize: MainAxisSize.min, children: [
+                    _pips(s.wave, boss != null, st <= land),
+                    if (waveTx.isNotEmpty) Text(waveTx, key: const ValueKey('waveTx'), maxLines: 1, style: KdText.figure(10.5, color: const Color(0xFFE8D9B0), weight: FontWeight.w400)),
+                  ]),
+                ],
                 if (h != null && h.mode == 'dun') ...[
                   const SizedBox(width: 8),
                   for (final n in dunStars)
@@ -84,11 +97,15 @@ class StageTop extends StatelessWidget {
             )),
             if (h != null) _ChBtn('나가기', onTap: g.chExitTap),
             if (h != null && h.mode == 'tower' && h.st == 'win') _ChBtn('다음 층 ▶', gold: true, onTap: g.chNextTap),
-            if (gd != null && h == null) _GuidePill(g, gd.k, gd.t),
             ]),
-            if (boss != null) ...[const SizedBox(height: 6), IgnorePointer(child: _BossBar(g, boss))],
+            if (boss != null) ...[if (!bossOn) const SizedBox(height: 6), IgnorePointer(child: _BossBar(g, boss))],
+            // 전투 A-7 성주 준비도 · B-2 예상 처치 | 남은 시간 · B-7 이번 성주전 피해 (숫자만)
+            for (final w in battleNumLines(g)) ...[const SizedBox(height: 5), IgnorePointer(child: w)],
+            if (bw != null) ...[const SizedBox(height: 5), IgnorePointer(child: bw)],
             const SizedBox(height: 6),
             IgnorePointer(child: _Buffs(g)),
+            // 전투 D: 강화 직후 화력 알림 (위쪽 왼쪽, 3초)
+            if (pc != null) ...[const SizedBox(height: 6), Align(alignment: Alignment.centerLeft, child: PwrCardView(g, pc))],
           ],
         ),
     );
@@ -177,6 +194,9 @@ class _GuidePill extends StatelessWidget {
       );
 }
 
+/// 성주 체력 잔상 (전투 화면마다: 너비, 그때 시각)
+final _ghost = Expando<(double, num)>('bossGhost');
+
 class _BossBar extends StatelessWidget {
   const _BossBar(this.g, this.b);
   final GameController g;
@@ -205,8 +225,14 @@ class _BossBar extends StatelessWidget {
       }
     }
     final blink = hurry && (g.sim.time * 4).floor().isEven;
+    // 전투 B-1: 방금 깎인 부분은 옅게 남았다가 천천히 따라감 (웹 #bossGhost)
+    final f = _c01(bmax > 0 ? bhp / bmax : 0), gp = _ghost[g.sim];
+    final dt = gp == null ? 0 : math.max(0, g.sim.time - gp.$2);
+    final ghost = gp == null || f > gp.$1 ? f : math.max(f, gp.$1 - dt * .35);
+    _ghost[g.sim] = (ghost.toDouble(), g.sim.time);
+    final lim = g.sim.bossLimit;
     return Container(
-      width: math.min(320, MediaQuery.sizeOf(context).width * .92),
+      width: math.min(360, MediaQuery.sizeOf(context).width * .96),
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 7),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -259,21 +285,39 @@ class _BossBar extends StatelessWidget {
               Expanded(
                   child: Text(ev != null ? '${ev.santa ? '산타 ' : ''}${evts[ev.ev]!.boss!.n}' : ti != null ? ti.name : GameCalc.bossName(st),
                       overflow: TextOverflow.ellipsis, style: KdText.display(12))),
+              // 남은 시간 원 (웹 #bosst 고리)
               Opacity(
                 opacity: blink ? .35 : 1,
-                child: Text('${left.ceil()}초', style: KdText.figure(12, color: hurry ? const Color(0xFFFF4D63) : const Color(0xFFFFD6DC))),
+                child: SizedBox(
+                  width: 30,
+                  height: 30,
+                  child: Stack(alignment: Alignment.center, children: [
+                    CircularProgressIndicator(
+                      value: _c01(lim > 0 ? left / lim : 0),
+                      strokeWidth: 3,
+                      color: hurry ? const Color(0xFFFF4D63) : const Color(0xFFFFD6DC),
+                      backgroundColor: const Color(0x24FFFFFF),
+                    ),
+                    Text('${left.ceil()}초', style: KdText.figure(9.5, color: hurry ? const Color(0xFFFF4D63) : const Color(0xFFFFD6DC))),
+                  ]),
+                ),
               ),
             ]),
             const SizedBox(height: 4),
             ClipRRect(
               borderRadius: BorderRadius.circular(7),
               child: SizedBox(
-                height: 13,
+                height: 16,
                 child: Stack(fit: StackFit.expand, children: [
                   const ColoredBox(color: Color(0x1FFFFFFF)),
                   FractionallySizedBox(
                     alignment: Alignment.centerLeft,
-                    widthFactor: _c01(bmax > 0 ? bhp / bmax : 0),
+                    widthFactor: _c01(ghost),
+                    child: const ColoredBox(color: Color(0x8CFFECC8)),
+                  ),
+                  FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: f,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -383,6 +427,7 @@ class StageBottom extends StatelessWidget {
     final ids = g.calc.members(), manual = g.state.raw['autoSkill'] == false;
     final cost = g.calc.boxCost(), tb = g.acts.ticketN('box'), canBox = g.state.gold >= cost || tb > 0;
     final x2 = g.game.speed == 2;
+    final gd = g.state.raw['guideOff'] == true ? null : g.calc.guideNow();
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 24, 12, 8),
       decoration: const BoxDecoration(
@@ -395,15 +440,20 @@ class StageBottom extends StatelessWidget {
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Expanded(
-          child: LayoutBuilder(key: g.partyRowKey, builder: (_, c) {
-            final w = math.min(52.0, c.maxWidth * .17);
-            return Row(children: [
-              for (var i = 0; i < 5; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
-                SizedBox(width: w, child: i < ids.length ? _MemberCard(g, ids[i], manual) : const _EmptyCard()),
-              ],
-            ]);
-          }),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            // 전투 B-6 성주전 대사 칸 · A-6 「다음 할 일」 한 줄 칩 (전투를 가리지 않게 스킬 줄 바로 위)
+            if (sayLineView(g) case final w?) ...[w, const SizedBox(height: 6)],
+            if (gd != null && g.sim.ch == null) ...[_GuidePill(g, gd.k, gd.t), const SizedBox(height: 6)],
+            LayoutBuilder(key: g.partyRowKey, builder: (_, c) {
+              final w = math.min(52.0, c.maxWidth * .17);
+              return Row(children: [
+                for (var i = 0; i < 5; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  SizedBox(width: w, child: i < ids.length ? _MemberCard(g, ids[i], manual) : const _EmptyCard()),
+                ],
+              ]);
+            }),
+          ]),
         ),
         const SizedBox(width: 8),
         Column(mainAxisSize: MainAxisSize.min, children: [
@@ -457,11 +507,33 @@ class _QBtn extends StatelessWidget {
             alignment: Alignment.center,
             child: uiImg(img, size: 34),
           )
+        // 전투 A-9: 자동·속도는 크게 64×36 (그림 + 글자 한 줄)
         : Container(
-            decoration: on ? const BoxDecoration(boxShadow: [BoxShadow(color: Color(0xCCFFD23C), blurRadius: 6)], shape: BoxShape.circle) : null,
-            child: uiImg(img, size: 50),
+            width: 64,
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFC9952A), width: 2),
+              gradient: RadialGradient(
+                  center: const Alignment(0, -.3), colors: on ? const [Color(0xFFFFD66B), Color(0xFFC98A10)] : const [Color(0xFF3A2A12), Color(0xFF16110A)]),
+              boxShadow: on ? const [BoxShadow(color: Color(0xCCFFD23C), blurRadius: 6)] : null,
+            ),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              uiImg(img, size: 22),
+              const SizedBox(width: 2),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, maxLines: 1, style: KdText.figure(11, color: on ? KdColors.goldInk : KdColors.gold, weight: FontWeight.w700)),
+                ),
+              ),
+            ]),
           );
     if (dim) pic = filtered(pic, gray: round ? .8 : .85, bright: round ? .7 : .65);
+    if (!round) {
+      return GestureDetector(onTap: onTap, child: Semantics(button: true, label: label, child: pic));
+    }
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
@@ -515,12 +587,15 @@ class _MemberCard extends StatelessWidget {
     final p = g.sim.party[id], sk = skills[id]!;
     final hp = p == null ? 1.0 : _c01(p.hp / g.calc.stats(id).hp);
     final gauge = p == null ? 0.0 : _c01(p.sg / sk.need);
-    final ready = g.sim.skFull(id), down = p?.down ?? false;
+    final ready = g.sim.skFull(id), down = p?.down ?? false, now = skillNow(g, id);
+    // 전투 A-8 · B-5: 찬 정도 % · 다 차면 「준비」 · 성주 큰 공격 앞이면 막을 스킬에 「지금!」
+    final skp = down ? '' : now ? '지금!' : ready ? '준비' : '${(gauge * 100).floor()}%';
     final bob = ready ? math.sin(g.sim.time * 7) * 1.5 : 0.0;
     Widget pic = Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: const Color(0xFFC9952A)),
+        border: Border.all(color: now ? const Color(0xFFFF9A3A) : const Color(0xFFC9952A), width: now ? 2 : 1),
+        boxShadow: now ? const [BoxShadow(color: Color(0xFFFF9A3A), blurRadius: 10)] : null,
         gradient: const LinearGradient(colors: [Color(0xFF2C4A7A), Color(0xFF18233D)], begin: Alignment.topCenter, end: Alignment.bottomCenter),
       ),
       child: ClipRRect(borderRadius: BorderRadius.circular(8), child: FaceImg(id)),
@@ -552,6 +627,23 @@ class _MemberCard extends StatelessWidget {
                 ),
               ),
               Positioned.fill(child: Padding(padding: const EdgeInsets.all(3), child: pic)),
+              if (skp.isNotEmpty)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: -3,
+                  child: Center(
+                    child: Container(
+                      key: ValueKey('skp-$id'),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: now ? const Color(0xFFFF9A3A) : ready ? KdColors.gold : const Color(0xD90A0E1A),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(skp, maxLines: 1, style: KdText.figure(12, color: now ? const Color(0xFF2A0F00) : ready ? KdColors.goldInk : const Color(0xFFF3E6C4)).copyWith(height: 1.15)),
+                    ),
+                  ),
+                ),
               // 스킬 아이콘
               Positioned(
                 right: -7,

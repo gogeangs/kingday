@@ -72,6 +72,7 @@ class _Hud extends StatelessWidget {
     final pillMax = math.max(60.0, (math.min(480.0, MediaQuery.sizeOf(context).width) - 24 - 52 - 18 - 70) / 2);
     final badge = g.calc.curBadge();
     final frame = g.calc.curFrame();
+    final bossFade = g.tab == null && g.sim.ch == null && g.sim.mons.any((m) => m.boss && m.dead == 0);
     return Container(
       padding: EdgeInsets.fromLTRB(12, math.max(8, top), 12, 10),
       decoration: const BoxDecoration(
@@ -160,8 +161,8 @@ class _Hud extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 6),
-        // 황금 이삭 (누르면 상점) — 숫자가 길면 좁은 폰에서 줄여 보여 줌
-        _fit(pillMax, GestureDetector(
+        // 황금 이삭 (누르면 상점) — 숫자가 길면 좁은 폰에서 줄여 보여 줌 · 성주전 동안은 접음(흐리게, 전투 B-3)
+        _fit(pillMax, Opacity(opacity: bossFade ? .28 : 1, child: GestureDetector(
           onTap: () => g.setTab(GameTab.sh),
           child: Stack(clipBehavior: Clip.none, children: [
             Container(
@@ -187,10 +188,10 @@ class _Hud extends StatelessWidget {
             ),
             if (g.gemDot) const Positioned(top: -2, right: -2, child: _Dot()),
           ]),
-        )),
+        ))),
         const SizedBox(width: 6),
         // 골드
-        _fit(pillMax, Container(
+        _fit(pillMax, Opacity(opacity: bossFade ? .28 : 1, child: Container(
           padding: const EdgeInsets.fromLTRB(7, 5, 9, 5),
           decoration: BoxDecoration(
             color: const Color(0xFF0B0F1A),
@@ -202,7 +203,7 @@ class _Hud extends StatelessWidget {
             const SizedBox(width: 3),
             NumFlash(s.gold, big: true, style: KdText.figure(16, color: KdColors.fg)),
           ]),
-        )),
+        ))),
       ]),
     );
   }

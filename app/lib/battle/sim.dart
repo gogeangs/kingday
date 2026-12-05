@@ -10,6 +10,7 @@ library;
 import 'dart:math' as math;
 
 import '../core/bond.dart';
+import '../core/boss_ready.dart';
 import '../core/calc.dart';
 import '../core/challenge.dart';
 import '../core/data.dart';
@@ -169,6 +170,24 @@ class Quip {
   Quip(this.who, this.txt);
   final String who, txt;
   num t = 3.2;
+
+  /// 성주전 대사: 말풍선 대신 스킬 줄 위 대사 칸에 (전투 B-6, 웹 quip.ln)
+  bool ln = false;
+}
+
+/// 성주 큰 공격 2초 전 경고 (전투 B-4, 웹 bigW)
+class BigWarn {
+  BigWarn(this.n, this.t);
+  final String n;
+  num t;
+}
+
+/// 같은 성주에게 두 번째로 졌을 때 (전투 C, 웹 bossLossSheet)
+class BossLossEvent extends BattleEvent {
+  BossLossEvent(this.st, this.n, this.left, this.first);
+  final int st, n;
+  final num left;
+  final String? first;
 }
 
 /// 화면 가운데 띠 (영지 탈환! / 황금 고블린 출현!)
@@ -409,6 +428,16 @@ class BattleSim {
   bool engaged = false;
   Quip? quip;
   CutIn? cut;
+
+  // ── 전투 화면 개선 A~D (claude/PROTO_BATTLE_UI.md · 웹 hitBy·bossDmg·bossDown·sayLn·bigW·bossGoNow) — 화면에만 쓰고 저장 안 함 ──
+  String hitBy = '';
+  Map<String, num> bossDmg = {};
+  List<String> bossDown = [];
+  Quip? sayLn;
+  BigWarn? bigW;
+
+  /// 「바로 다시 도전」: 기다림(bossHold) 한 번 건너뜀
+  bool bossGoNow = false;
   final SkillTimers skx = SkillTimers();
   final List<BattleEvent> events = [];
   /// 마왕 2단계 전환 멈춤 · 대사 띠 · 봉인의 파동 예고
@@ -664,7 +693,14 @@ class BattleSim {
   num depthAt(BattleLayout l, num lane) => l.top + (l.bot - l.top) * lane;
 
   /// 웹 say(): 「⚠ 성주 출현!」 띠가 떠 있으면 띠가 사라진 뒤에 말풍선이 보이게
-  void say(String who, String txt) => quip = Quip(who, txt)..t = 3.2 + (warn != null ? math.max(0, warn!.t) : 0);
+  void say(String who, String txt) {
+    quip = Quip(who, txt)..t = 3.2 + (warn != null ? math.max(0, warn!.t) : 0);
+    // 전투 B-6: 성주전 동안은 말풍선을 그리지 않고 스킬 줄 위 대사 칸에 (시간·순서는 그대로 — 전투 진행이 웹·앱 같게)
+    if (ch == null && mons.any((m) => m.boss && m.dead == 0 && m.hp > 0)) {
+      quip!.ln = true;
+      sayLn = Quip(who, txt);
+    }
+  }
   void toast(String m) => events.add(ToastEvent(m));
   void addFloat(num x, num y, String txt, int col, [num? size]) => floats.add(FloatText(x, y, txt, col, size ?? 15));
   void spawnFx(String k, num x, num y, num size, num d, [num? vy]) {
@@ -711,6 +747,7 @@ class BattleSim {
   /// [cp]: 폴리 「따라 해!」가 대신 쓰는 것 (게이지·컷인 그대로, 웹 castSkill(id, cp))
   bool castSkill(String id, {bool cp = false}) {
     final p = party[id];
+    hitBy = id; // 전투 B-7: 이번 성주전 피해를 동료별로
     if (!cp && (!skFull(id) || !engaged)) return false;
     final l = layout(), pos = l.pos, py = l.py, sc = l.s, t = c.stats(id);
     final alive = mons.where((m) => m.hp > 0 && m.dead == 0).toList();
@@ -1470,6 +1507,7 @@ class BattleSim {
     d *= _pmNow; // 추억 속 원정대
     if (m.vul > 0) d *= m.vulM;
     if (m.shell) d *= .5;
+    if (m.boss && hitBy.isNotEmpty && m.hp > 0) bossDmg[hitBy] = (bossDmg[hitBy] ?? 0) + math.min(d, m.hp); // 전투 B-7 (화면에만)
     m.hp -= d;
     m.hit = .12;
     final fx = m.x + (rng.next() - .5) * 10 * sc;
@@ -1482,7 +1520,12 @@ class BattleSim {
     if (ch != null) return _chSpawn();
     if (s.stage > land && s.wave >= 10) s.wave = 0; // 사냥터(91 연합군 진영): 보스 없이 계속
     final st = c.fightSt();
+    // 전투 C-5: 같은 성주에게 두 번 이상 졌으면 강해질 때까지(예상 처치 < 제한 시간) 마지막 웨이브에서 기다림 (웹 bossHold)
+    if (s.wave >= 10 && c.bossHold(st, goNow: bossGoNow)) s.wave = 9;
     if (s.wave >= 10) {
+      bossGoNow = false;
+      bossDmg = {};
+      bossDown = [];
       final mx = GameCalc.monHp(st, true), dem = GameCalc.isDemon(st), gh = GameCalc.isGhost(st), gd = GameCalc.isGuard(st);
       final lord = GameCalc.isLord(st) && !dem, cm = lord || dem || gh, p2L = lord && GameCalc.region(st).p2 != null;
       mons = [
@@ -1620,6 +1663,18 @@ class BattleSim {
   void resetFight(String msg) {
     if (ch != null) return _chLose();
     final dem = mons.any((m) => m.dem);
+    // 전투 C: 성주를 놓쳤으면 횟수·비율 기록 → 같은 성주에게 두 번째로 질 때부터 「성주를 놓쳤어요」 창 (웹 bossLossRec)
+    Mon? bm;
+    for (final m in mons) {
+      if (m.boss && m.dead == 0 && m.hp > 0) {
+        bm = m;
+        break;
+      }
+    }
+    final lost = bm == null ? null : c.bossLossRec(bm.hp, bm.max, bossT);
+    final first = bossDown.isEmpty ? null : bossDown.first;
+    bigW = null;
+    sayLn = null;
     skx.shield = skx.honey = skx.feast = skx.guts = skx.sym = skx.lamp = skx.sap = skx.ward = skx.dok = skx.phx = 0;
     skx.stew = skx.taunt = skx.blk = skx.bloom = 0;
     skx.spice = 0;
@@ -1643,6 +1698,7 @@ class BattleSim {
     }
     events.add(FightResetEvent(msg));
     toast(msg);
+    if (lost != null && lost.n >= 2) events.add(BossLossEvent(lost.st, lost.n, lost.left, first));
   }
 
   // ───────────── 한 프레임 ─────────────
@@ -1651,6 +1707,7 @@ class BattleSim {
     for (final (id, l) in c.affTick0(dt)) {
       events.add(AffUpEvent(id, l)); // 원정대의 정: 함께한 시간
     }
+    _hudStep(dt);
     if (talk != null) {
       talk!.t -= dt;
       if (talk!.t <= 0) {
@@ -1894,6 +1951,7 @@ class BattleSim {
         }
       }
       if (tgt == null) continue;
+      hitBy = id;
       final cr = rng.next() < t.crit + (skx.lamp > 0 ? .2 * skx.lampK : 0);
       final d = t.atk * (cr ? c.crX() * (skx.flake > 0 ? 1 + .4 * skx.flakeK : 1) : 1) * (.9 + rng.next() * .2) * (skx.feast > 0 ? 1.2 : 1);
       p.swing = .22;
@@ -2082,6 +2140,7 @@ class BattleSim {
           events.add(GemEvent(ghostGem, '잔영 첫 처치'));
         }
       }
+      c.bossLossClear(cleared); // 전투 C-6: 잡으면 진 횟수 0
       s.stage = math.min(land + 1, cleared + 1);
       s.best = math.max(s.best, s.stage);
       onPass?.call('boss');
@@ -2130,7 +2189,10 @@ class BattleSim {
     }
     if (!bm.ph2) return;
     bm.sealT -= dt;
-    if (bm.sealT <= sealWarn && seal == null) seal = SealWarn();
+    if (bm.sealT <= sealWarn && seal == null) {
+      seal = SealWarn();
+      bigW = BigWarn('봉인의 파동', sealWarn); // 전투 B-4
+    }
     if (bm.sealT <= 0) {
       bm.sealT = sealEvery;
       seal = null;
@@ -2198,6 +2260,25 @@ class BattleSim {
 
   num _flakeT = -1;
 
+  /// 화면 쪽 시간 (웹 hudTick 의 경고·대사 칸·먼저 쓰러진 동료) — 전투 결과에는 쓰지 않음
+  void _hudStep(num dt) {
+    final w = bigW;
+    if (w != null) {
+      w.t -= dt;
+      if (w.t <= 0) bigW = null;
+    }
+    final q = sayLn;
+    if (q != null) {
+      q.t -= dt;
+      if (q.t <= 0) sayLn = null;
+    }
+    if (ch == null && mons.any((m) => m.boss && m.dead == 0 && m.hp > 0)) {
+      for (final id in c.members()) {
+        if ((party[id]?.down ?? false) && !bossDown.contains(id)) bossDown.add(id);
+      }
+    }
+  }
+
   /// 이벤트 떠오르는 글자 색 (웹 E.col, 없으면 눈꽃 하늘색)
   static int _evCol(EventDef? e) {
     final h = e?.col;
@@ -2239,6 +2320,7 @@ class BattleSim {
     if (h.skT <= sk.warn && !h.warned) {
       h.warned = true;
       warn = Warn(false, '⚠ ${sk.n}! ⚠')..t = 1.2;
+      bigW = BigWarn(sk.n, sk.warn); // 전투 B-4
     }
     if (h.skT > 0) return;
     h.skT = sk.every;

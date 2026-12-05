@@ -59,6 +59,7 @@ jobs:
           node tools/parity/make_soak_fixtures.js --check
           node tools/parity/make_mg_fixtures.js --check
           node tools/parity/make_ny_fixtures.js --check
+          node tools/parity/make_bui_fixtures.js --check
 
       - name: 그림 복사 (assets/ → app/assets/game/)
         working-directory: .

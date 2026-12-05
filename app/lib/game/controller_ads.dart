@@ -248,6 +248,8 @@ extension GameAdsX on GameController {
         _evBossEnd(ee);
       case FightResetEvent():
         break;
+      case final BossLossEvent be:
+        _bossLoss(be);
     }
   }
 }

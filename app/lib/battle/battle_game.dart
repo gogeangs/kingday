@@ -859,7 +859,7 @@ class BattleGame extends FlameGame {
   void _drawQuip(BattleLayout l) {
     final q = sim.quip;
     // 웹: 「⚠ 성주 출현!」 띠가 떠 있는 동안은 말풍선을 그리지 않음
-    if (q == null || sim.warn != null) return;
+    if (q == null || q.ln || sim.warn != null) return; // 전투 B-6: 성주전 대사는 스킬 줄 위 칸에
     final hk = sim.c.slotMember('kael')!, id = comps.containsKey(q.who) && q.who != 'kael' && l.pos[q.who] != null ? q.who : hk;
     final x = l.pos[id]?.toDouble();
     if (x == null) return;
