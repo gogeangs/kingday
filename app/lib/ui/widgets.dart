@@ -362,6 +362,8 @@ class Para extends StatelessWidget {
     '그로마크': 'gromak', '알도르': 'aldor', '이그니스': 'ignis', '발타사르': 'baltasar',
     // 눈꽃제 (웹 evInstall)
     '소복이': 'sobok', '산타 피트': 'pete_santa',
+    // 신년축제 (웹 nyInstall)
+    '몽글이': 'mong',
   };
 
   /// 이름 → 초상화 id (없으면 null)

@@ -25526,6 +25526,8 @@ function evS(id) {
   e.att.cnt = Math.min(EVT[id] && EVT[id].att ? EVT[id].att.length : 99, cnt(e.att.cnt));
   e.boss.n = cnt(e.boss.n);
   e.day.bat = cnt(e.day.bat);
+  if (!(e.day.kc >= 0)) e.day.kc = 0; /* 0.0.12: 앱과 같게 (음수·글자면 0) */
+  if (!(e.yut.kc >= 0)) e.yut.kc = 0;
   e.mg.n = cnt(e.mg.n);
   e.yut.n = Math.min(9999, cnt(e.yut.n));
   e.yut.laps = Math.min(9999, cnt(e.yut.laps));

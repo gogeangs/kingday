@@ -697,10 +697,40 @@ class BattleGame extends FlameGame {
   bool _snowOn() {
     final c = sim.c;
     if (c.s.raw['lowFx'] == true || ui.PlatformDispatcher.instance.accessibilityFeatures.disableAnimations || !c.evOpen()) return false;
-    return evts.values.any((e) => e.bat != null && c.evPhase(e) == 'on');
+    return evts.values.any((e) => e.bat != null && e.sky == null && c.evPhase(e) == 'on');
+  }
+
+  // ── 신년축제 하늘 소원 등불 (웹 evLanternDraw · evSkyE): 천천히 떠오름, 1/1 은 두 배, 효과 줄이기·움직임 줄이기면 끔 ──
+  static final List<(double, double, double, double)> _lants = () {
+    final r = Mulberry32(20270101);
+    return [for (var i = 0; i < 22; i++) (r.next(), r.next(), .5 + r.next() * .7, r.next() * 6.28)];
+  }();
+
+  void _drawLanterns() {
+    final c = sim.c;
+    if (c.s.raw['lowFx'] == true || ui.PlatformDispatcher.instance.accessibilityFeatures.disableAnimations) return;
+    final e = c.evSkyE();
+    if (e == null) return;
+    final n = c.evFirstDayNow(e) ? 22 : 11, h = _ht * .62, t = _t;
+    final glow = ui.Paint(), body = ui.Paint()..color = const ui.Color(0xFFFFB347), win = ui.Paint()..color = const ui.Color(0xFFFFF1C4);
+    for (var i = 0; i < n; i++) {
+      final (fx, fy, z, ph) = _lants[i];
+      final y = h - ((fy + t * .018 * z) % 1) * (h + 30);
+      final x = ((((fx + math.sin(t * .5 + ph) * .01) % 1) + 1) % 1) * _w;
+      final sz = (3 + 3.5 * z) * math.min(1.4, _w / 390);
+      final a = (math.min(1.0, (y + 30) / 60) * (.45 + .4 * z)).clamp(0.0, 1.0);
+      glow.shader = ui.Gradient.radial(ui.Offset(x, y), sz * 2.6,
+          [ui.Color.fromRGBO(255, 214, 120, .55 * a), ui.Color.fromRGBO(255, 140, 40, 0)]);
+      _c.drawCircle(ui.Offset(x, y), sz * 2.6, glow);
+      body.color = ui.Color.fromRGBO(255, 179, 71, a);
+      _c.drawOval(ui.Rect.fromCenter(center: ui.Offset(x, y), width: sz * 1.5, height: sz * 2), body);
+      win.color = ui.Color.fromRGBO(255, 241, 196, a);
+      _c.drawRect(ui.Rect.fromLTWH(x - sz * .25, y - sz * .35, sz * .5, sz * .7), win);
+    }
   }
 
   void _drawSnow() {
+    _drawLanterns();
     if (!_snowOn()) return;
     final t = _t, p = ui.Paint()..color = const ui.Color(0xFFFFFFFF);
     for (final (fx, fy, z, ph) in _flakes) {

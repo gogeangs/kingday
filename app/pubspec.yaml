@@ -55,6 +55,7 @@ flutter:
     - assets/game/crops/
     - assets/game/map/
     - assets/game/mini/
+    - assets/game/event/
     # 효과음 (tools/make_sfx.py 로 합성, 앱에만 있음)
     - assets/audio/
   # 글꼴: 웹과 같은 Hahmlet(제목)·IBM Plex Sans KR(본문). woff2 → ttf 는 tools/sync_app_assets.py 가 만듦

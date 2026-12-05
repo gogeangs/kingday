@@ -79,6 +79,8 @@ function loadWeb(opts = {}) {
   vm.runInContext('p2Install()', ctx);
   // 정기 이벤트(눈꽃제): 소복이·외형 표를 붙임 (앱 0.7부터 이벤트가 들어가므로 정답 값도 붙인 상태로)
   vm.runInContext('evInstall()', ctx);
+  // 신년축제: 몽글이·테두리·배지 표를 붙임 (앱 0.0.12부터 신년축제가 들어가므로 정답 값도 붙인 상태로)
+  vm.runInContext('nyInstall()', ctx);
 
   const api = {
     ctx,
