@@ -1,4 +1,4 @@
-/// 카엘의 수첩 (웹 settingsSheet) — 계정·진동·효과음·문의·처음부터 다시 하기
+/// 카엘의 수첩 (웹 settingsSheet) — 계정·진동·배경음·효과음·문의·처음부터 다시 하기
 /// (2026-10-27 대표님: 앱은 「저장 코드 옮기기」 빼고 계정 연결로만 · 아래 「닫기」 없이 ✕ 로)
 library;
 
@@ -107,6 +107,32 @@ class _SettingsState extends State<_Settings> {
           if (on) g.haptic(const [30]);
           setState(() {});
         }),
+        // 배경음 (0.0.13): 효과음 바로 위 · 켜면 음량 막대
+        _toggle('bgm', '배경음', '마을·사냥·성주전·이벤트·이야기 곡', bgmOnOf(g.state.raw), (on) {
+          g.bgmSet(on: on);
+          setState(() {});
+        }),
+        if (bgmOnOf(g.state.raw))
+          Padding(
+            key: const ValueKey('set-bgmV'),
+            padding: const EdgeInsets.fromLTRB(12, 0, 6, 0),
+            child: Row(children: [
+              Text('음량', style: KdText.body(12.5, color: KdColors.muted)),
+              Expanded(
+                child: Slider(
+                  value: bgmVolOf(g.state.raw),
+                  divisions: 10,
+                  activeColor: KdColors.gold,
+                  label: '${(bgmVolOf(g.state.raw) * 100).round()}',
+                  onChanged: (v) {
+                    g.bgmSet(vol: v);
+                    setState(() {});
+                  },
+                ),
+              ),
+              SizedBox(width: 34, child: Text('${(bgmVolOf(g.state.raw) * 100).round()}', textAlign: TextAlign.right, style: KdText.figure(12.5, weight: FontWeight.w400))),
+            ]),
+          ),
         _toggle('snd', '효과음', '버튼·보상·전투 소리', g.state.raw['snd'] != false, (on) {
           g.state.raw['snd'] = on;
           g.save();
