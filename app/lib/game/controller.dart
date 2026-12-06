@@ -17,6 +17,7 @@ import 'package:image_picker/image_picker.dart';
 import '../battle/battle_game.dart';
 import '../battle/sim.dart';
 import 'ads.dart';
+import 'bgm.dart';
 import '../core/actions.dart';
 import '../core/ads_def.dart';
 import '../core/attendance.dart';
@@ -52,6 +53,7 @@ import 'online.dart';
 
 part 'controller_ads.dart';
 part 'controller_battleui.dart';
+part 'controller_bgm.dart';
 part 'controller_bond.dart';
 part 'controller_capital.dart';
 part 'controller_challenge.dart';
@@ -94,6 +96,9 @@ class GameController extends ChangeNotifier {
   GameController({required this.store, required this.state, Server? server}) {
     calc = GameCalc(state);
     sim = BattleSim(calc);
+    // 배경음 설정 (S.bgm · S.bgmV) · 제목 화면은 마을 곡
+    unawaited(Bgm.setPrefs(onNow: bgmOnOf(state.raw), volNow: bgmVolOf(state.raw)));
+    unawaited(Bgm.play('village'));
     game = BattleGame(sim, insets: const BattleInsets(top: 84, bottom: 118))..onTick = _onFrame;
     acts = GameActions(calc)
       ..bossFight = (() => sim.mons.any((m) => m.boss && m.hp > 0 && m.dead == 0))
@@ -219,6 +224,7 @@ class GameController extends ChangeNotifier {
 
   /// 앱이 뒤로 갈 때: 지금 저장하고 멈춤
   void onPause() {
+    unawaited(Bgm.pause());
     if (backgrounded) return;
     save();
     // 웹 cloudBeacon(): 벗어날 때 클라우드에도 한 번
@@ -238,6 +244,7 @@ class GameController extends ChangeNotifier {
 
   /// 앱으로 돌아올 때: 꺼 둔 동안의 방치 보상
   void onResume() {
+    unawaited(Bgm.resume());
     if (!backgrounded) return;
     backgrounded = false;
     _builtToast(calc.produce());
@@ -351,6 +358,7 @@ class GameController extends ChangeNotifier {
 
   void _sceneDone() {
     sceneOn = false;
+    sceneStory = false;
     if (_toastHold.isEmpty) return;
     final h = List.of(_toastHold);
     _toastHold.clear();
@@ -417,6 +425,10 @@ class GameController extends ChangeNotifier {
 
   /// 시련의 탑 자동 오르기: 이번에 연달아 오른 층·보상 (웹 CH.run)
   TowerRun? towerRun;
+
+  /// 배경음: 지금 이야기 창에 인물 대사가 있는지 · 이벤트 창이 몇 개 떠 있는지
+  bool sceneStory = false;
+  int evSheetN = 0;
 
   /// 제목 화면의 「게임 시작」 (웹 startBtn)
   void startFromTitle() {
@@ -494,6 +506,8 @@ class GameController extends ChangeNotifier {
       {String? altLabel, VoidCallback? onGo, VoidCallback? onAlt, String? illust, String? illustFace, Widget? titleWidget, bool closable = false, bool first = false}) {
     (first ? queueFirst : queue)((ctx) async {
       sceneOn = true;
+      sceneStory = GameBgmX.storyParas(paras);
+      bgmTick();
       try {
         await showKdSheet<void>(ctx, closable: closable, builder: (c) {
           return KdSheetBody(
@@ -554,6 +568,7 @@ class GameController extends ChangeNotifier {
       chCheck();
       _evTick(); // 정기 이벤트: 날이 바뀌면 크리스마스 선물·눈송이 사라짐 알림 (웹 evHud)
       _pwrTick(); // 전투 D: 강화 직후 화력 알림
+      bgmTick(); // 배경음: 화면에 맞는 곡
       _nwFlush();
       // 하루가 바뀌면 원정 일지 시즌·마감 알림 확인 (웹 attHud 의 날짜 바뀜)
       final t = calc.today();

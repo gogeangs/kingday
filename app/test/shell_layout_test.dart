@@ -437,7 +437,7 @@ void main() {
       expect(find.text('카엘의 수첩'), findsOneWidget);
       expect(find.text('코드 만들기·복사'), findsNothing);
       expect(find.text('닫기'), findsNothing);
-      expect(find.text('켜짐'), findsNWidgets(2));
+      expect(find.text('켜짐'), findsNWidgets(3), reason: '진동·배경음(0.0.13)·효과음');
       await tester.tap(find.byKey(const ValueKey('set-vib')));
       await frames();
       expect(g.state.raw['vib'], false);
