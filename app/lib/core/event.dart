@@ -528,6 +528,7 @@ extension EventCalc on GameCalc {
       if (b['d'] != t) {
         b['d'] = t;
         b['n'] = 0;
+        b.remove('ad'); // 광고 +1 은 그날만 (0.0.12)
       }
     }
     final y = e['yut'] as Map?;
@@ -536,8 +537,29 @@ extension EventCalc on GameCalc {
       y['bat'] = 0;
       y['kc'] = 0;
       y['shop'] = 0;
+      y.remove('ad');
     }
     return e;
+  }
+
+  // ── 이벤트 광고 +1 (0.0.12 다시 넣음: 이벤트마다 하루 1번) ──
+  /// [k] 'yut' 신년축제 윷 1번 · 'boss' 눈사람 대장 도전 1번 · 'mg' 선물 배달 1판
+  bool evAdCan(String id, String k) {
+    final e = evts[id];
+    if (e == null || evPhase(e) != 'on' || !evOpen()) return false;
+    final x = evToday(evS(id));
+    if (evBack(x)) return false;
+    if (k == 'yut' && e.yut == null) return false;
+    if (k == 'boss' && e.boss == null) return false;
+    if (k == 'mg' && !evMgOn(e)) return false;
+    final m = x[k];
+    return m is Map && !truthy(m['ad']);
+  }
+
+  void evAdGive(String id, String k) {
+    final x = evToday(evS(id)), m = x[k] as Map;
+    m['ad'] = 1;
+    if (k == 'yut') m['n'] = asNum(m['n']) + 1;
   }
 
   /// 시계 되돌림: 이 이벤트에서 본 가장 늦은 날보다 앞이면 true (그날 보상 없음, 웹 evBack)
@@ -645,7 +667,7 @@ extension EventCalc on GameCalc {
 
   static num evBossHp(EvBossDef b, int stg, int ref) => GameCalc.monHp(ref, false) * Balance.bossHp * b.hp0 * math.pow(b.hpG, stg - 1);
   static num evBossAtk(EvBossDef b, int stg, int ref) => GameCalc.monAtk(ref, false) * Balance.bossAtk * b.atk * math.pow(b.atkG, stg - 1);
-  int evTries(EventDef e, Map<String, dynamic> x) => e.boss!.tries;
+  int evTries(EventDef e, Map<String, dynamic> x) => e.boss!.tries + (truthy((x['boss'] as Map)['ad']) ? 1 : 0);
   int evTriesLeft(EventDef e) {
     final x = evToday(evS(e.id));
     return math.max(0, evTries(e, x) - asNum((x['boss'] as Map)['n']).toInt());
@@ -705,7 +727,7 @@ extension EventCalc on GameCalc {
   int evMgLeft(EventDef e) {
     if (!evMgOn(e)) return 0;
     final mm = mgEvs[e.mg]!, x = evToday(evS(e.id)), g = x['mg'] as Map;
-    return math.max(0, mm.daily - asNum(g['n']).toInt());
+    return math.max(0, mm.daily + (truthy(g['ad']) ? 1 : 0) - asNum(g['n']).toInt());
   }
 
   /// 상단 버튼 빨간 점 (웹 evDot)

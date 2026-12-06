@@ -1,10 +1,27 @@
-// 전투 속도 · 장비 창 · 전투가 보낸 일 처리 (2026-11-16 광고 보상은 모두 없앰)
+// 전투 속도(광고 x3) · 장비 창 · 전투가 보낸 일 처리
 // (game/controller.dart 의 GameController 에서 옮겨 옴 — 상태(필드)는 클래스에 그대로)
 part of 'controller.dart';
 
 extension GameAdsX on GameController {
-  /// 전투 속도 x1↔x2 (무료, 웹 speedBtn)
+  /// 전투 속도 x1 → x2(무료) → 한 번 더 누르면 「광고 보고 x3」(30분, 하루 4번) 묻기
   void speedTap() {
+    final left = spdAdLeft;
+    if (left > 0) {
+      toast('속도 x3 · ${(left / 60000).ceil()}분 남았어요');
+      return;
+    }
+    if (state.raw['speed'] == 2 && calc.adLeft('spd') > 0) {
+      scene('전투 속도', '더 빠르게 사냥할까요?', [
+        'sys:원할 때만 광고를 보고 30분 동안 x3으로 사냥해요. 남은 시간은 속도 버튼에 보여요 · 오늘 ${calc.adLeft('spd')} / ${adDefs['spd']!.n}회 남음',
+      ], '▶ 광고 보고 x3', altLabel: 'x1로', onAlt: () {
+        state.raw['speed'] = 1;
+        refresh();
+      }, onGo: () => watchAd('spd', () {
+            state.raw['adSpd'] = DateTime.now().millisecondsSinceEpoch + adSpdMs;
+            toast('30분 동안 전투 속도 x3!');
+          }));
+      return;
+    }
     state.raw['speed'] = state.raw['speed'] == 2 ? 1 : 2;
     refresh();
   }

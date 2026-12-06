@@ -3,6 +3,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../core/ads_def.dart';
+
 import '../core/challenge.dart';
 import '../core/event.dart';
 import '../core/fmt.dart';
@@ -45,16 +47,23 @@ class _ChSheet extends StatelessWidget {
         const SizedBox(width: 6),
         Text(t, style: KdText.display(16, color: const Color(0xFFFFE7A6))),
         const Spacer(),
-        Text.rich(TextSpan(children: [
-          TextSpan(text: '$k '),
-          TextSpan(text: v, style: const TextStyle(color: KdColors.gold, fontWeight: FontWeight.w700)),
-        ]), style: KdText.body(12.5, color: const Color(0xFFCFD8EA))),
+        Text.rich(
+            TextSpan(children: [
+              TextSpan(text: '$k '),
+              TextSpan(text: v, style: const TextStyle(color: KdColors.gold, fontWeight: FontWeight.w700)),
+            ]),
+            style: KdText.body(12.5, color: const Color(0xFFCFD8EA))),
       ]);
 
   @override
   Widget build(BuildContext context) {
     final c = g.calc, top = c.towerTop(), nx = towerInfo(top + 1), dl = c.dunLeft(), open = c.dunOpenK(), l = c.dunL();
-    final tag = nx.gate ? ' · 수문장' : nx.rule >= 0 ? ' · 시련: ${towerRules[nx.rule].n}' : '';
+    final adT = truthy(c.dunDay()['ad']), adOk = !adT && c.adLeft('dun') > 0;
+    final tag = nx.gate
+        ? ' · 수문장'
+        : nx.rule >= 0
+            ? ' · 시련: ${towerRules[nx.rule].n}'
+            : '';
     return KdSheetBody(
       titleWidget: SizedBox(
         height: 74,
@@ -68,22 +77,21 @@ class _ChSheet extends StatelessWidget {
         _memory(c.chPm(), c.pkPow()),
         _card([
           _head('🗼', '시련의 탑', '최고', '$top층'),
-          Text.rich(TextSpan(children: [
-            const TextSpan(text: '다음 '),
-            TextSpan(text: nx.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-            TextSpan(text: tag, style: TextStyle(color: nx.gate ? const Color(0xFFD6B4FF) : const Color(0xFFFFB36B), fontWeight: FontWeight.w700)),
-          ]), style: KdText.body(13, height: 1.45)),
+          Text.rich(
+              TextSpan(children: [
+                const TextSpan(text: '다음 '),
+                TextSpan(text: nx.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                TextSpan(text: tag, style: TextStyle(color: nx.gate ? const Color(0xFFD6B4FF) : const Color(0xFFFFB36B), fontWeight: FontWeight.w700)),
+              ]),
+              style: KdText.body(13, height: 1.45)),
           Text('제한 ${nx.lim}초 · 처음 돌파하면 골드·광석${(top + 1) % 10 == 0 ? '·황금 이삭 $towerGem' : ''} · 실패해도 잃는 것 없음',
               style: KdText.body(11.5, color: KdColors.muted, height: 1.4)),
           Row(children: [
             Expanded(child: KdBuy(text: '도전하기', minWidth: 0, onTap: () => g.chainSheet(sheet, () => g.towerStart(top + 1)))),
             const SizedBox(width: 6),
             Expanded(
-                child: KdBuy(
-                    kind: BuyKind.claim,
-                    text: c.supplyCan() ? '🎁 탑 보급 받기' : '보급 받음 · 내일 다시',
-                    minWidth: 0,
-                    onTap: c.supplyCan() ? g.claimSupply : null)),
+                child:
+                    KdBuy(kind: BuyKind.claim, text: c.supplyCan() ? '🎁 탑 보급 받기' : '보급 받음 · 내일 다시', minWidth: 0, onTap: c.supplyCan() ? g.claimSupply : null)),
           ]),
           // 자동으로 계속 오르기 (웹 #chAuto, 2026-10-24)
           StatefulBuilder(
@@ -122,10 +130,11 @@ class _ChSheet extends StatelessWidget {
               style: KdText.body(11.5, color: KdColors.muted, height: 1.4)),
         ]),
         _card([
-          _head('📅', '요일 던전', '입장권', '$dl/$dunTk'),
+          _head('📅', '요일 던전', '입장권', '$dl/${dunTk + (adT ? 1 : 0)}'),
           for (final k in open) _dunRow(k, l, dl),
           Text('3분 동안 ${dunStars.join(' / ')}마리 → ★1 / ★2 / ★3. 별이 없으면 입장권을 돌려줘요. ★3 단계는 소탕 가능${c.weekday() == 0 ? ' · 일요일은 셋 다 열려요' : ''}',
               style: KdText.body(11.5, color: KdColors.muted, height: 1.4)),
+          if (adOk) KdBuy(key: const ValueKey('dunAd'), text: '▶ 광고 보고 입장권 +1', kind: BuyKind.ad, minWidth: 0, onTap: () => g.chainSheet(sheet, g.dunAd)),
         ]),
       ],
       acts: KdActs(buttons: [KdAct('닫기', primary: true, onTap: () => Navigator.of(sheet).pop())]),
@@ -157,22 +166,28 @@ class _ChSheet extends StatelessWidget {
         Row(children: [
           kdImg((ev.art['icon'] ?? 'assets/ui/icon_snow.png').replaceFirst('assets/', 'assets/game/'), w: 26, h: 26),
           const SizedBox(width: 6),
-          Expanded(child: Text('${ev.n} · ${xm ? '산타 ' : ''}${b.n}', maxLines: 1, overflow: TextOverflow.ellipsis, style: KdText.display(16, color: const Color(0xFFE9F7FF)))),
+          Expanded(
+              child: Text('${ev.n} · ${xm ? '산타 ' : ''}${b.n}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: KdText.display(16, color: const Color(0xFFE9F7FF)))),
           const SizedBox(width: 6),
-          Text.rich(TextSpan(children: [
-            const TextSpan(text: '오늘 '),
-            TextSpan(text: '$left/${c.evTries(ev, x)}', style: const TextStyle(color: KdColors.gold, fontWeight: FontWeight.w700)),
-          ]), style: KdText.body(12.5, color: const Color(0xFFCFD8EA))),
+          Text.rich(
+              TextSpan(children: [
+                const TextSpan(text: '오늘 '),
+                TextSpan(text: '$left/${c.evTries(ev, x)}', style: const TextStyle(color: KdColors.gold, fontWeight: FontWeight.w700)),
+              ]),
+              style: KdText.body(12.5, color: const Color(0xFFCFD8EA))),
         ]),
         const SizedBox(height: 6),
-        Text('$st단계 · 최고 ${asNum(bs['best']).toInt()}단계 · 이기면 ${ev.curN} ${win == win.roundToDouble() ? win.round() : win}', style: KdText.body(13, height: 1.45)),
+        Text('$st단계 · 최고 ${asNum(bs['best']).toInt()}단계 · 이기면 ${ev.curN} ${win == win.roundToDouble() ? win.round() : win}',
+            style: KdText.body(13, height: 1.45)),
         const SizedBox(height: 6),
         Row(children: [
           Expanded(child: KdBuy(text: left > 0 ? '도전하기' : '오늘 도전 끝', minWidth: 0, onTap: left > 0 ? () => g.chainSheet(sheet, () => g.evBossGo(ev.id)) : null)),
           const SizedBox(width: 6),
           Expanded(
             child: c.evMgOn(ev)
-                ? KdBuy(kind: BuyKind.ghost, minWidth: 0, text: '🎁 선물 배달 (${c.evMgLeft(ev)})', onTap: () => g.chainSheet(sheet, () => g.evMgStart(ev.id, false)))
+                ? KdBuy(
+                    kind: BuyKind.ghost, minWidth: 0, text: '🎁 선물 배달 (${c.evMgLeft(ev)})', onTap: () => g.chainSheet(sheet, () => g.evMgStart(ev.id, false)))
                 : KdBuy(kind: BuyKind.ghost, minWidth: 0, text: '이벤트 창', onTap: () => g.chainSheet(sheet, () => openEventSheet(g, ev.id))),
           ),
         ]),
@@ -192,11 +207,14 @@ class _ChSheet extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(children: [
-        Text.rich(TextSpan(children: [
-          const TextSpan(text: '🕯 '),
-          const TextSpan(text: '추억 속 원정대', style: TextStyle(fontWeight: FontWeight.w700)),
-          if (on) TextSpan(text: ' ×${pmText(pm)}', style: const TextStyle(color: Color(0xFFFFD34A), fontWeight: FontWeight.w700, fontSize: 15)),
-        ]), textAlign: TextAlign.center, style: KdText.body(13)),
+        Text.rich(
+            TextSpan(children: [
+              const TextSpan(text: '🕯 '),
+              const TextSpan(text: '추억 속 원정대', style: TextStyle(fontWeight: FontWeight.w700)),
+              if (on) TextSpan(text: ' ×${pmText(pm)}', style: const TextStyle(color: Color(0xFFFFD34A), fontWeight: FontWeight.w700, fontSize: 15)),
+            ]),
+            textAlign: TextAlign.center,
+            style: KdText.body(13)),
         Text('탑·던전에서는 지금 원정대와 역대 가장 강했던 원정대(전투력 ${fmt(pk)}) 중 센 쪽으로 싸워요. 은퇴해도 그대로예요',
             textAlign: TextAlign.center, style: KdText.body(11.5, color: KdColors.muted, height: 1.45)),
       ]),
@@ -214,7 +232,8 @@ class _ChSheet extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 6),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: AspectRatio(aspectRatio: 3, child: Image.asset('assets/game/ui/dun_$k.jpg', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+            child: AspectRatio(
+                aspectRatio: 3, child: Image.asset('assets/game/ui/dun_$k.jpg', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
           ),
         ),
         Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 6, children: [

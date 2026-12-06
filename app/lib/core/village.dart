@@ -328,6 +328,7 @@ extension VillageCalc on GameCalc {
     if (b['d'] != today()) {
       b['d'] = today();
       b['used'] = 0;
+      b.remove('ad'); // 광고 축복 한 번 더는 그날만
       b['opts'] = <dynamic>[];
     }
     return b;
@@ -336,7 +337,7 @@ extension VillageCalc on GameCalc {
   int blessLeft() {
     if (!truthy(s.bld['chapel'])) return 0;
     final b = blessDay();
-    return math.max(0, 1 - orNum(b['used'], 0)).toInt();
+    return math.max(0, 1 + (truthy(b['ad']) ? 1 : 0) - orNum(b['used'], 0)).toInt();
   }
 
   List<String> blessOpts(KdRandom r) {

@@ -189,6 +189,10 @@ class GameCalc {
   /// 2부 공격 배수: 사프란 향신료 +15% · 연합군 맹주 +10%
   num p2Atk() => (_spice ? 1.15 : 1) * allyAtk();
 
+  /// 「광고 보고 다시 도전」 중인 영지 (0 이면 없음, 저장 안 함) — 그 성주전 동안 공격력 +30%
+  int adRetry = 0;
+  num retryAtk() => adRetry != 0 && adRetry == s.stage ? 1.3 : 1;
+
   num p2Hp() => allyHp();
   /// 2부가 열려 있는지(1부 마왕을 한 번이라도 쓰러뜨림) — 지도 「바다 건너」 칩·동맹 칸 (웹 p2Open)
   bool p2Open() => p2On && asNum(s.raw['capClears']) > 0;
@@ -340,7 +344,7 @@ class GameCalc {
     }
     final fm = 1 + .06 * s.bldLv('mine'), m = allMul();
     return Stats(
-      (10 + s.upLv('atk') * 3 + ga * fm) * (buff('atk') ? 1.2 : 1) * m * trAtk() * this.vBrave() * _ulA * p2Atk(),
+      (10 + s.upLv('atk') * 3 + ga * fm) * (buff('atk') ? 1.2 : 1) * m * trAtk() * this.vBrave() * _ulA * p2Atk() * retryAtk(),
       (100 + s.upLv('hp') * 20 + gh * fm) * (1 + .05 * s.bldLv('diner')) * m * trHp() * this.vHp() * _stew * p2Hp(),
       (1 + s.upLv('spd') * .05) * (buff('spd') ? 1.2 : 1) * _ulS,
       (5 + s.upLv('crit')) / 100 + (buff('crit') ? .1 : 0),
@@ -377,7 +381,7 @@ class GameCalc {
     final l = orNum(s.lv[id], 1);
     final m = allMul() * cwMul(id) * starMul(id) * affMul(id) /* 원정대의 정 ♥마다 +2% */, g = math.pow(compGrow, l - 1), gs = gearSum();
     return Stats(
-      (base.atk * g + gs.a * bless) * (1 + .08 * s.bldLv('apiary')) * (buff('atk') ? 1.2 : 1) * m * trAtk() * this.vBrave() * _ulA * p2Atk(),
+      (base.atk * g + gs.a * bless) * (1 + .08 * s.bldLv('apiary')) * (buff('atk') ? 1.2 : 1) * m * trAtk() * this.vBrave() * _ulA * p2Atk() * retryAtk(),
       (base.hp * g + gs.h * bless) * (1 + .05 * s.bldLv('diner')) * m * trHp() * this.vHp() * _stew * p2Hp(),
       base.aps! * (buff('spd') ? 1.2 : 1) * (_bake ? 1.3 : 1) * _ulS * _wool /* 몽글이 (신년축제) */,
       .05 + (buff('crit') ? .1 : 0),
