@@ -169,13 +169,14 @@ extension ChallengeCalc on GameCalc {
     if (d['d'] != today()) {
       d['d'] = today();
       d['used'] = 0;
+      d.remove('ad'); // 광고 입장권 +1 은 그날만
     }
     return d;
   }
 
   int dunLeft() {
     final d = dunDay();
-    return math.max(0, dunTk - orNum(d['used'], 0).toInt());
+    return math.max(0, dunTk + (truthy(d['ad']) ? 1 : 0) - orNum(d['used'], 0).toInt());
   }
 
   List<String> dunOpenK([int? wd]) {

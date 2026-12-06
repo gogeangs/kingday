@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../battle/sim.dart';
+import '../core/ads_def.dart';
 import '../core/boss_ready.dart';
 import '../core/calc.dart';
 import '../core/data.dart';
@@ -250,6 +251,16 @@ Widget bossLossBody(GameController g, BuildContext c, BossLossEvent e) {
             TextSpan(children: [const TextSpan(text: '먼저 쓰러진 동료: '), TextSpan(text: _who(e.first!), style: const TextStyle(fontWeight: FontWeight.w700, color: KdColors.fg))]),
             textAlign: TextAlign.center,
             style: KdText.body(12, color: KdColors.muted),
+          ),
+        // 광고 보고 다시 도전 (0.0.12 — 졌을 때 창 하나로 합침, 그 성주전 동안 공격력 +30%, 하루 5번)
+        if (g.calc.adLeft('retry') > 0 && e.st <= land)
+          KdBuy(
+            key: const ValueKey('blAd'),
+            kind: BuyKind.ad,
+            minWidth: 0,
+            label: '원할 때만 · 오늘 ${g.calc.adLeft('retry')} / ${adDefs['retry']!.n}회',
+            text: '▶ 광고 보고 다시 도전 · 공격력 +30%',
+            onTap: () => g.chainSheet(c, () => g.retryAd(e.st)),
           ),
         GestureDetector(
           key: const ValueKey('blAuto'),

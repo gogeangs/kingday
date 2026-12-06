@@ -10949,6 +10949,7 @@ function fresh() {
     retires: 0,
     ucard: 0,
     uq2: 1 /* 유니크 별 장수 바뀐 뒤(10·15·30·45) 저장 표시 */,
+    ads2: 1 /* 옛 광고 칸 정리를 마친 저장 (0.0.12) */,
     gem: 0,
     gemRank: 0,
     gemLord: {},
@@ -11056,18 +11057,22 @@ function hydrate(d) {
   delete f.buys;
   delete f.sub;
   delete f.grow;
-  /* 2026-11-16 광고 없앰: 옛 저장의 광고 버프·광고 횟수 칸을 조용히 지움 */
-  delete f.adSpd;
-  if (isObj(f.daily)) delete f.daily.ad;
-  if (isObj(f.dun)) delete f.dun.ad;
-  if (isObj(f.bless)) delete f.bless.ad;
-  if (isObj(f.att)) for (const k of ['ad', 'adw', 'adm']) delete f.att[k];
-  if (isObj(f.evs))
-    for (const id in f.evs) {
-      const e = f.evs[id];
-      if (isObj(e) && isObj(e.boss)) delete e.boss.ad;
-      if (isObj(e) && isObj(e.mg)) delete e.mg.ad;
-    }
+  /* 2026-11-16 광고 없앰: 옛 저장의 광고 버프·광고 횟수 칸을 조용히 지움 — 한 번만 (0.0.12 앱에 보상형 광고를 다시 넣어서, ads2 표시가 있으면 그대로 둠) */
+  if (!(d && d.ads2)) {
+    f.ads2 = 1;
+    delete f.adSpd;
+    if (isObj(f.daily)) delete f.daily.ad;
+    if (isObj(f.dun)) delete f.dun.ad;
+    if (isObj(f.bless)) delete f.bless.ad;
+    if (isObj(f.att)) for (const k of ['ad', 'adw', 'adm']) delete f.att[k];
+    if (isObj(f.evs))
+      for (const id in f.evs) {
+        const e = f.evs[id];
+        if (isObj(e) && isObj(e.boss)) delete e.boss.ad;
+        if (isObj(e) && isObj(e.mg)) delete e.mg.ad;
+        if (isObj(e) && isObj(e.yut)) delete e.yut.ad;
+      }
+  }
   /* 유니크 별 장수가 290장 → 100장으로 줄어든 뒤 처음 읽는 저장: 이미 쓴 카드로 새 기준 별까지 올림 (남은 카드는 그대로) */
   if (d && !d.uq2) {
     f.uq2 = 1;

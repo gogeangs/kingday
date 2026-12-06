@@ -1687,7 +1687,10 @@ class BattleSim {
         break;
       }
     }
-    final lost = bm == null ? null : c.bossLossRec(bm.hp, bm.max, bossT);
+    // 광고 다시 도전(+30%)은 그 성주전 한 번만 — 기록 전에 끔
+    final rm = c.retryAtk();
+    c.adRetry = 0;
+    final lost = bm == null ? null : c.bossLossRec(bm.hp, bm.max, bossT, atkMul: rm);
     final first = bossDown.isEmpty ? null : bossDown.first;
     bigW = null;
     sayLn = null;
@@ -1715,6 +1718,21 @@ class BattleSim {
     events.add(FightResetEvent(msg));
     toast(msg);
     if (lost != null && lost.show) events.add(BossLossEvent(lost.st, lost.n, lost.left, first));
+  }
+
+  /// 「광고 보고 다시 도전」: 체력을 채우고 바로 성주부터, 그 성주전 동안 공격력 +30% (0.0.12, 광고가 있던 때와 같은 보상)
+  void retryBoss(int st) {
+    if (s.stage != st || ch != null) return;
+    c.adRetry = st;
+    for (final id in c.members()) {
+      party[id]!.hp = c.stats(id).hp;
+      party[id]!.down = false;
+    }
+    mons = [];
+    spawnT = .5;
+    s.wave = 10;
+    bossGoNow = true;
+    holdSince = -1;
   }
 
   // ───────────── 한 프레임 ─────────────

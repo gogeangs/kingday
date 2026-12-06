@@ -93,9 +93,10 @@ extension BossReadyCalc on GameCalc {
   }
 
   /// 성주를 놓쳤을 때 기록 (웹 bossLossRec): 횟수 +1 · 이번 판에 실제로 넣은 피해로 k 를 다시 잼 → (영지, 횟수, 남은 체력 비율)
-  ({int st, int n, num left, bool show}) bossLossRec(num bossHp, num bossMax, num bossT) {
+  /// [atkMul]: 그 판에 붙어 있던 광고 공격력 배수(광고 다시 도전 +30%) — 잰 피해에서 빼서 k 가 부풀지 않게
+  ({int st, int n, num left, bool show}) bossLossRec(num bossHp, num bossMax, num bossT, {num atkMul = 1}) {
     final st = fightSt(), lim = bossLimT(st);
-    final el = math.max(0, lim - math.max(0, bossT)), dealt = math.max(0, bossMax - math.max(0, bossHp)), raw = partyDps();
+    final el = math.max(0, lim - math.max(0, bossT)), dealt = math.max(0, bossMax - math.max(0, bossHp)) / atkMul, raw = partyDps();
     final e0 = blS(st);
     var n = e0?.n ?? 0;
     num k = e0?.k ?? 1;

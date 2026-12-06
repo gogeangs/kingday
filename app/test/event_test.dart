@@ -167,7 +167,7 @@ void main() {
     expect(a.evBossBegin('snow2026').err, isNull);
     expect(a.evBossBegin('snow2026').err, contains('오늘 도전'));
     (c.evS('snow2026')['boss'] as Map)['ad'] = 1;
-    expect(c.evTriesLeft(e), 0, reason: '옛 저장의 광고 +1 칸은 무시 (2026-11-16 광고 없앰)');
+    expect(c.evTriesLeft(e), 1, reason: '0.0.12: 광고 보고 도전 +1 (하루 1번)');
   });
 
   test('눈사람 대장 전투: 이기면 끝 사건 · 지면 끝 사건 (영지는 그대로)', () {
@@ -223,7 +223,7 @@ void main() {
     (c.evS('snow2026')['mg'] as Map)['n'] = 3;
     expect(c.evMgLeft(e), 0);
     (c.evS('snow2026')['mg'] as Map)['ad'] = 1;
-    expect(c.evMgLeft(e), 0, reason: '옛 저장의 광고 +1 칸은 무시');
+    expect(c.evMgLeft(e), 1, reason: '0.0.12: 광고 보고 +1판 (하루 1번)');
   });
 
   test('외형: 받으면 바로 입음 · 카엘만 · 해 꼬리표', () {

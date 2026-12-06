@@ -8,6 +8,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../core/ads_def.dart';
+
 import '../battle/battle_data.dart';
 import '../core/bond.dart';
 import '../core/calc.dart';
@@ -747,8 +749,11 @@ class _Bless extends StatelessWidget {
           ]));
         }),
         KdNote('고른 축복은 ${fmtT(c.blessMs() / 1000)} 동안 이어져요${c.workBonus('chapel') > 0 ? ' (일꾼 포함)' : ''}. 다른 축복을 받으면 바뀌고, 같은 축복이면 시간만 새로 시작해요.'),
-      ] else
-        const KdNote('오늘 받을 수 있는 축복을 모두 받았어요. 내일 0시에 다시 받을 수 있어요.'),
+      ] else if (truthy(b['ad']) || c.adLeft('bless') <= 0)
+        const KdNote('오늘 받을 수 있는 축복을 모두 받았어요. 내일 0시에 다시 받을 수 있어요.')
+      else
+        // 광고 보고 축복 한 번 더 (0.0.12, 하루 1번 · 원할 때만)
+        KdBuy(key: const ValueKey('blessAd'), kind: BuyKind.ad, minWidth: 0, text: '▶ 광고 보고 축복 한 번 더', onTap: () => g.blessAd()),
     ]);
   }
 }
@@ -1178,6 +1183,15 @@ class _Farm extends StatelessWidget {
           costIcon: gemIcon,
           onTap: () => g.act((a) => a.growNow()),
         ),
+        // 광고 보고 바로 키우기 (0.0.12, 하루 2번 · 원할 때만)
+        if (c.adLeft('farm') > 0)
+          KdBuy(
+            key: const ValueKey('farmAd'),
+            kind: BuyKind.ad,
+            minWidth: 0,
+            text: '▶ 광고 보고 바로 키우기 · 오늘 ${c.adLeft('farm')}회',
+            onTap: () => g.farmAd(),
+          ),
       ],
       const KdNote('씨앗은 마물이 가끔 떨어뜨려요. 작물은 게임을 꺼 둔 동안에도 자라요.'),
     ]);
