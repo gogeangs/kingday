@@ -38,7 +38,7 @@ function mulberry32(seed) {
 }
 
 function loadWeb(opts = {}) {
-  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'legacy', 'web_game.html'), 'utf8');
   const m = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/) || html.match(/<script>([\s\S]*)<\/script>/);
   let code = m[1];
   // 맨 끝의 자동 시작 호출은 빼고, 함수·상수 정의만 남긴다
