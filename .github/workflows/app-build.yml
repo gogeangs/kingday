@@ -11,7 +11,7 @@ on:
       - 'assets/**'
       - 'tools/sync_app_assets.py'
       - 'tools/parity/**'
-      - 'index.html'
+      - 'legacy/web_game.html'
       - '.github/workflows/app-build.yml'
   workflow_dispatch:
 
