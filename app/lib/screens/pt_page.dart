@@ -308,7 +308,7 @@ class PtPage extends StatelessWidget {
     final up = chief ? c.chiefCan() : gradeOf[id] == 'unique' ? c.uqCan(id) : c.cardReady().contains(id);
     final named = has || chief;
     // 원정대 A-4: 지금 출전보다 세면 「▲ 더 셈」 (출전하면 원정대 전투력이 오를 때)
-    better = pick && !on && has && !kael && !chief && c.swapGain(id) > .001;
+    better = pick && !on && has && !kael && !chief && c.swapGain(id) >= .01; // 기획 검토 7번: 1% 이상일 때만
     final sub = kael
         ? ranks[c.rankIdx()].n
         : has

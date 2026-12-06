@@ -76,7 +76,7 @@ List<Widget> battleNumLines(GameController g) {
 }
 
 /// B-4 성주 큰 공격 2초 전 경고 (웹 bigWarnOn): 공격 이름 · 막을 수 있는 동료 스킬
-const defSkills = ['bron', 'brida', 'deokbae', 'bao', 'gordon'];
+const defSkills = ['bron', 'brida', 'deokbae', 'bao', 'gordon', 'oscar'];
 
 Widget? bigWarnView(GameController g) {
   final w = g.sim.bigW;
@@ -95,7 +95,7 @@ Widget? bigWarnView(GameController g) {
     child: Column(mainAxisSize: MainAxisSize.min, children: [
       Text('⚠ ${w.n} · ${w.t.ceil()}초 뒤', textAlign: TextAlign.center, style: KdText.body(13, color: const Color(0xFFFFF3E0), weight: FontWeight.w700)),
       Text(
-        ok.isNotEmpty ? '막기: ${ok.map((id) => '${comps[id]!.n} 「${skills[id]!.n}」').join(' · ')}' : '막을 수 있는 스킬: 브론·브리다·덕배·바오·고든',
+        ok.isNotEmpty ? '막기: ${ok.map((id) => '${comps[id]!.n} 「${skills[id]!.n}」').join(' · ')}' : '막을 수 있는 스킬: 브론·브리다·덕배·바오·고든·오스카',
         textAlign: TextAlign.center,
         style: KdText.body(12, color: const Color(0xFFFFD9B0), height: 1.3),
       ),
