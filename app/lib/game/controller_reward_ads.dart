@@ -28,7 +28,7 @@ extension GameRewardAdsX on GameController {
     try {
       watched = await Ads.show();
       // 시험·개발 환경(실제 폰이 아님)에서만 3초 시험 광고로 대신. 실제 폰에서 광고가 준비되지 않았으면 보상 없음
-      if (watched == null && !Ads.live && ctx.mounted) {
+      if (watched == null && !Ads.live && Ads.fake == null && ctx.mounted) {
         await showGeneralDialog<void>(
           context: ctx,
           barrierDismissible: false,

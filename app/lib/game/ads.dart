@@ -99,8 +99,12 @@ class Ads {
     } catch (_) {}
   }
 
+  /// 시험용: 광고 결과를 정해 둠 (null 이면 진짜 광고 쪽으로)
+  static Future<bool?> Function()? fake;
+
   /// 광고 보여 주기. true = 끝까지 봄(보상), false = 중간에 닫음, null = 보여 줄 광고가 없음
   static Future<bool?> show() async {
+    if (fake != null) return fake!();
     if (!live) return null;
     await _askTracking();
     final ad = _ad;
