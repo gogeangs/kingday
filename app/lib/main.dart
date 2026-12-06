@@ -8,6 +8,7 @@ import 'core/save_store.dart';
 import 'core/server.dart';
 import 'core/state.dart';
 import 'game/ads.dart';
+import 'game/bgm.dart';
 import 'game/controller.dart';
 import 'game/feel.dart';
 import 'screens/shell.dart';
@@ -20,6 +21,8 @@ Future<void> main() async {
   Feel.live = true;
   // 보상형 광고 (0.0.12 다시 넣음: 버튼을 눌렀을 때만 나옴)
   Ads.live = true;
+  // 배경음 (0.0.13)
+  Bgm.live = true;
   unawaited(Ads.init());
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final store = await SaveStore.open();
