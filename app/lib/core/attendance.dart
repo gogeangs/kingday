@@ -228,6 +228,25 @@ extension Attendance on GameActions {
     return AttResult(wd, md, rows, b: b, first: first);
   }
 
+  /// 광고 2배 (0.0.12 다시 넣음, 광고가 있던 때와 같음): 그 판에서 그날 받은 보상을 한 번 더 — 판마다 하루 1번, 배지·유니크 카드 제외.
+  /// [b] 없으면 두 판 모두. 못 받으면 null
+  List<AttRow>? attAdDo(String t, [String? b]) {
+    if (b == null) {
+      final w = attAdDo(t, 'w'), m = attAdDo(t, 'm');
+      return w == null && m == null ? null : [...?w, ...?m];
+    }
+    final a = attA(), k = b == 'w' ? 'adw' : 'adm';
+    if (attStatusAt(t, b) != 'done' || a[k] == t) return null;
+    final rows = <AttRow>[];
+    for (final r in (a[b == 'w' ? 'gw' : 'gm'] as List)) {
+      final m = asMap(r)!;
+      if (m['k'] == 'badge' || m['k'] == 'ucard') continue;
+      rows.add(attGive(m, again: true).$2);
+    }
+    a[k] = t;
+    return rows;
+  }
+
   /// 전설 만능 카드: 받을 수 있는(이야기 동료 합류·별 5 전) 전설 동료가 있어야 쓸 수 있음 (웹 lcardCan)
   bool lcardCan() => GameCalc.cardIds().any((x) => gradeOf[x] == 'legend' && c.cardCan(x));
 

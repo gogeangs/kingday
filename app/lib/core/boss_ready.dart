@@ -93,9 +93,10 @@ extension BossReadyCalc on GameCalc {
   }
 
   /// 성주를 놓쳤을 때 기록 (웹 bossLossRec): 횟수 +1 · 이번 판에 실제로 넣은 피해로 k 를 다시 잼 → (영지, 횟수, 남은 체력 비율)
-  ({int st, int n, num left}) bossLossRec(num bossHp, num bossMax, num bossT) {
+  /// [atkMul]: 그 판에 붙어 있던 광고 공격력 배수(광고 다시 도전 +30%) — 잰 피해에서 빼서 k 가 부풀지 않게
+  ({int st, int n, num left, bool show}) bossLossRec(num bossHp, num bossMax, num bossT, {num atkMul = 1}) {
     final st = fightSt(), lim = bossLimT(st);
-    final el = math.max(0, lim - math.max(0, bossT)), dealt = math.max(0, bossMax - math.max(0, bossHp)), raw = partyDps();
+    final el = math.max(0, lim - math.max(0, bossT)), dealt = math.max(0, bossMax - math.max(0, bossHp)) / atkMul, raw = partyDps();
     final e0 = blS(st);
     var n = e0?.n ?? 0;
     num k = e0?.k ?? 1;
@@ -103,8 +104,18 @@ extension BossReadyCalc on GameCalc {
     if (el >= 3 && raw > 0 && dealt > 0) k = math.min(2, math.max(.2, dealt / (raw * el)));
     var all = s.raw['bossLoss'];
     if (all is! Map) all = s.raw['bossLoss'] = <String, dynamic>{};
-    all['$st'] = <String, dynamic>{'n': n, 'k': k};
-    return (st: st, n: n, left: math.max(0, bossHp) / bossMax);
+    // 「성주를 놓쳤어요」 창은 성주마다 한 번 — 그때 화력(d)을 적어 두고, 강해진 뒤에만 다시 띄움 (기획 검토 3번)
+    final old = all['$st'];
+    final d0 = old is Map ? (num.tryParse('${old['d']}') ?? 0) : 0;
+    final show = n >= 2 && !(d0 > 0 && raw <= d0 * 1.000001);
+    final rec = <String, dynamic>{'n': n, 'k': k};
+    if (show) {
+      rec['d'] = raw;
+    } else if (d0 > 0) {
+      rec['d'] = d0;
+    }
+    all['$st'] = rec;
+    return (st: st, n: n, left: math.max(0, bossHp) / bossMax, show: show);
   }
 
   /// 성주를 잡으면 진 횟수 0 (웹 delete S.bossLoss[st0])

@@ -4,6 +4,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../core/ads_def.dart';
+
 import '../core/attendance.dart';
 import '../core/js.dart';
 import '../core/profile_data.dart';
@@ -39,7 +41,7 @@ void openAttend(GameController g, {bool queued = false}) {
 
 /// 마지막으로 본 탭 (S.att.tab, 웹과 같은 저장)
 class AttendSheet extends StatefulWidget {
-  const AttendSheet(this.g, this.sheet, {super.key, this.just, this.intro = false});
+  const AttendSheet(this.g, this.sheet, {super.key, this.just, this.intro = false, this.adRows});
   final GameController g;
   final BuildContext sheet;
 
@@ -48,6 +50,9 @@ class AttendSheet extends StatefulWidget {
 
   /// 방금 받은 결과 (도장 애니메이션·대사)
   final AttResult? just;
+
+  /// 방금 광고로 한 번 더 받은 보상
+  final List<AttRow>? adRows;
 
   @override
   State<AttendSheet> createState() => _AttendSheetState();
@@ -149,6 +154,23 @@ class _AttendSheetState extends State<AttendSheet> {
     g.refresh();
     g.toast(b == 'w' ? '출석 완료! 7일 판 ${res.wd + 1}일째' : '출석 완료! 이번 달 ${res.md}회째');
     setState(() => just = res);
+  }
+
+  /// 광고 보고 그 판 보상 한 번 더 (0.0.12, 판마다 하루 1번 · 원할 때만)
+  void _ad(String b) {
+    final t = g.calc.today();
+    g.chainSheet(widget.sheet, () async {
+      List<AttRow>? rows;
+      await g.watchAd('att', () {
+        rows = g.act((a) => a.attAdDo(t, b));
+      });
+      if (rows != null) {
+        g.calc.pfCheck();
+        g.save();
+        g.toast('피트가 한 번 더 챙겨 줬어요');
+      }
+      g.openSheet<void>((c) => AttendSheet(g, c, adRows: rows));
+    });
   }
 
   @override
@@ -269,13 +291,15 @@ class _AttendSheetState extends State<AttendSheet> {
             : just!.wd == 6
                 ? 'm:피트|일주일 개근! 특별히 상자 10번 여는 표를 넣었어요.'
                 : null;
-    final rows = just?.rows ??
+    final adRows = widget.adRows;
+    final rows = adRows ?? just?.rows ??
         (done
             ? [
                 for (final r in (a[tab == 'w' ? 'gw' : 'gm'] as List).map((x) => asMap(x)!))
                   r['k'] == 'badge' ? AttRow('badge', '${attBadgeName(r['id'] as String)} 배지', '', false, r['id'] as String) : AttRow(r['k'] == 'ecard' ? 'card' : r['k'] as String, attName(r)),
               ]
             : null);
+    final adOk = done && a[tab == 'w' ? 'adw' : 'adm'] != t && g.calc.adLeft('att') > 0;
 
     return KdSheetBody(
       titleWidget: const HdBanner('hd_attend', '피트의 출석부', padBottom: .06),
@@ -296,22 +320,24 @@ class _AttendSheetState extends State<AttendSheet> {
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             decoration: BoxDecoration(color: const Color(0xFF10162A), border: Border.all(color: KdColors.line), borderRadius: BorderRadius.circular(12)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(just != null ? '오늘 받은 선물' : '오늘 받은 선물 · ${tab == 'w' ? '7일 판' : '한달 판'}', style: KdText.body(12, color: KdColors.muted, weight: FontWeight.w600)),
+              Text(adRows != null ? '광고 보상 · 한 번 더' : just != null ? '오늘 받은 선물' : '오늘 받은 선물 · ${tab == 'w' ? '7일 판' : '한달 판'}', style: KdText.body(12, color: KdColors.muted, weight: FontWeight.w600)),
               const SizedBox(height: 4),
               for (final r in rows) _row(r),
             ]),
           ),
       ],
-      // 받은 뒤에는 노란 버튼이 「닫기」 (웹 attSheet, UX 점검 6)
+      // 받은 뒤에는 노란 버튼이 「닫기」, 광고는 보조 버튼 (웹 attSheet, UX 점검 6)
       acts: KdActs(buttons: done && st != 'back'
           ? [
-              oth
-                  ? KdAct(tab == 'w' ? '한달 판도 받기 ›' : '7일 판도 받기 ›', primary: true, onTap: () => setState(() {
-                        a['tab'] = tab == 'w' ? 'm' : 'w';
-                        g.save();
-                      }))
-                  : const KdAct('내일 또 만나요'),
-              KdAct('닫기', primary: !oth, onTap: () => Navigator.of(widget.sheet).pop()),
+              adOk
+                  ? KdAct('▶ 광고로 한 번 더', onTap: () => _ad(tab))
+                  : oth
+                      ? KdAct(tab == 'w' ? '한달 판도 받기 ›' : '7일 판도 받기 ›', primary: true, onTap: () => setState(() {
+                            a['tab'] = tab == 'w' ? 'm' : 'w';
+                            g.save();
+                          }))
+                      : const KdAct('내일 또 만나요'),
+              KdAct('닫기', primary: !(oth && !adOk), onTap: () => Navigator.of(widget.sheet).pop()),
             ]
           : [
               KdAct('닫기', onTap: () => Navigator.of(widget.sheet).pop()),

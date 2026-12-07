@@ -438,6 +438,10 @@ class BattleSim {
 
   /// 「바로 다시 도전」: 기다림(bossHold) 한 번 건너뜀
   bool bossGoNow = false;
+
+  /// 기다림 안전장치 (0.0.12 기획 검토 3번, 저장 안 함, 웹 holdSince·holdDps): 켜 둔 채 10분 기다렸거나 그사이 화력이 올랐으면 한 번 도전
+  num holdSince = -1, holdDps = 0;
+  static const holdMax = 600;
   final SkillTimers skx = SkillTimers();
   final List<BattleEvent> events = [];
   /// 마왕 2단계 전환 멈춤 · 대사 띠 · 봉인의 파동 예고
@@ -1521,8 +1525,20 @@ class BattleSim {
     if (s.stage > land && s.wave >= 10) s.wave = 0; // 사냥터(91 연합군 진영): 보스 없이 계속
     final st = c.fightSt();
     // 전투 C-5: 같은 성주에게 두 번 이상 졌으면 강해질 때까지(예상 처치 < 제한 시간) 마지막 웨이브에서 기다림 (웹 bossHold)
-    if (s.wave >= 10 && c.bossHold(st, goNow: bossGoNow)) s.wave = 9;
+    if (s.wave >= 10 && c.bossHold(st, goNow: bossGoNow)) {
+      final d = c.partyDps();
+      if (holdSince < 0) {
+        holdSince = time;
+        holdDps = d;
+        s.wave = 9;
+      } else if (time - holdSince >= holdMax || d > holdDps * 1.000001) {
+        holdSince = -1; // 한 번 도전
+      } else {
+        s.wave = 9;
+      }
+    }
     if (s.wave >= 10) {
+      holdSince = -1;
       bossGoNow = false;
       bossDmg = {};
       bossDown = [];
@@ -1671,7 +1687,10 @@ class BattleSim {
         break;
       }
     }
-    final lost = bm == null ? null : c.bossLossRec(bm.hp, bm.max, bossT);
+    // 광고 다시 도전(+30%)은 그 성주전 한 번만 — 기록 전에 끔
+    final rm = c.retryAtk();
+    c.adRetry = 0;
+    final lost = bm == null ? null : c.bossLossRec(bm.hp, bm.max, bossT, atkMul: rm);
     final first = bossDown.isEmpty ? null : bossDown.first;
     bigW = null;
     sayLn = null;
@@ -1698,7 +1717,22 @@ class BattleSim {
     }
     events.add(FightResetEvent(msg));
     toast(msg);
-    if (lost != null && lost.n >= 2) events.add(BossLossEvent(lost.st, lost.n, lost.left, first));
+    if (lost != null && lost.show) events.add(BossLossEvent(lost.st, lost.n, lost.left, first));
+  }
+
+  /// 「광고 보고 다시 도전」: 체력을 채우고 바로 성주부터, 그 성주전 동안 공격력 +30% (0.0.12, 광고가 있던 때와 같은 보상)
+  void retryBoss(int st) {
+    if (s.stage != st || ch != null) return;
+    c.adRetry = st;
+    for (final id in c.members()) {
+      party[id]!.hp = c.stats(id).hp;
+      party[id]!.down = false;
+    }
+    mons = [];
+    spawnT = .5;
+    s.wave = 10;
+    bossGoNow = true;
+    holdSince = -1;
   }
 
   // ───────────── 한 프레임 ─────────────

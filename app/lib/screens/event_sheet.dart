@@ -707,6 +707,11 @@ class _EventSheetState extends State<EventSheet> {
             onTap: left > 0 && !back ? () => g.chainSheet(widget.sheet, () => g.evBossGo(id)) : null,
           ),
         ),
+        // 광고 보고 도전 +1 (0.0.12, 하루 1번 · 원할 때만)
+        if (c.evAdCan(id, 'boss')) ...[
+          const SizedBox(width: 6),
+          KdBuy(key: const ValueKey('evAdBoss'), kind: BuyKind.ad, minWidth: 0, text: '▶ 광고 보고 +1', onTap: () => g.chainSheet(widget.sheet, () => g.evAdWatch(id, 'boss'))),
+        ],
       ]),
     ]);
   }
@@ -836,6 +841,11 @@ class _EventSheetState extends State<EventSheet> {
           child: KdBuy(key: const ValueKey('yutAll'), kind: BuyKind.ghost, minWidth: 0, text: '모두 던지기', onTap: can && n > 1 && !back ? () => _yut(true) : null),
         ),
       ]),
+      // 광고 보고 윷 1번 더 (0.0.12, 하루 1번 · 원할 때만)
+      if (c.evAdCan(id, 'yut')) ...[
+        const SizedBox(height: 6),
+        KdBuy(key: const ValueKey('evAdYut'), kind: BuyKind.ad, minWidth: 0, text: '▶ 광고 보고 윷 1번 더', onTap: () => g.chainSheet(widget.sheet, () => g.evAdWatch(id, 'yut'))),
+      ],
       const SizedBox(height: 6),
       Text.rich(
         TextSpan(children: [
@@ -957,6 +967,11 @@ class _EventSheetState extends State<EventSheet> {
           ),
           const SizedBox(width: 6),
           Expanded(flex: 2, child: KdBuy(kind: BuyKind.ghost, minWidth: 0, text: '연습', onTap: () => g.chainSheet(widget.sheet, () => g.evMgStart(id, true)))),
+          // 광고 보고 +1판 (0.0.12, 하루 1번 · 원할 때만)
+          if (c.evAdCan(id, 'mg')) ...[
+            const SizedBox(width: 6),
+            Expanded(flex: 3, child: KdBuy(key: const ValueKey('evAdMg'), kind: BuyKind.ad, minWidth: 0, text: '▶ 광고 +1판', onTap: () => g.chainSheet(widget.sheet, () => g.evAdWatch(id, 'mg')))),
+          ],
         ]),
       ],
       const SizedBox(height: 8),

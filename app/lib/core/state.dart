@@ -31,7 +31,7 @@ class GameState {
         'items': {'wheat': 0, 'carrot': 0, 'pumpkin': 0, 'fish': 0, 'honey': 0, 'ore': 0, 'egg': 0, 'milk': 0},
         'prod': <String, dynamic>{}, 'buffs': <String, dynamic>{}, 'rankSeen': 0, 'memory': 0, 'retires': 0,
         // 2026-11-16 결제·광고 없앰: buys·sub·grow·adSpd 칸 없음. uq2 = 유니크 별 장수(10·15·30·45)로 바뀐 뒤 저장
-        'ucard': 0, 'uq2': 1, 'gem': 0, 'gemRank': 0,
+        'ucard': 0, 'uq2': 1, 'ads2': 1, 'gem': 0, 'gemRank': 0,
         'gemLord': <String, dynamic>{},
         'daily': {'d': '', 'kill': 0, 'box': 0, 'harv': 0, 'claim': <String, dynamic>{}},
         // 출석체크 (docs/content/ATTENDANCE.md) — 웹과 같은 필드명
@@ -43,7 +43,12 @@ class GameState {
         // 도전: 시련의 탑·요일 던전 (docs/content/CHALLENGE.md 7장) — chOpen·tower·dun.star 는 은퇴해도 유지
         'chOpen': 0,
         'tower': {'top': 0, 'day': '', 'pk': 0},
-        'dun': {'d': '', 'used': 0, 'star': {'mine': <String, dynamic>{}, 'field': <String, dynamic>{}, 'vault': <String, dynamic>{}}, 'seen': <String, dynamic>{}},
+        'dun': {
+          'd': '',
+          'used': 0,
+          'star': {'mine': <String, dynamic>{}, 'field': <String, dynamic>{}, 'vault': <String, dynamic>{}},
+          'seen': <String, dynamic>{}
+        },
         // 대륙 지도 (docs/content/WORLDMAP.md 7장)
         'mapIntro': 0, 'fogSeen': 1, 'regSeen': <String, dynamic>{},
         // 은퇴 일기 (docs/content/RETIRE.md 7장) — trait·trReset·retRw 는 은퇴해도 유지, runStart 는 이번 회차 시작 영지
@@ -55,8 +60,12 @@ class GameState {
         'work': <String, dynamic>{}, 'workIntro': 0, 'workDot': '',
         // 상점·패스 (docs/content/SHOP.md 7장): 원정 일지(시즌 패스, 무료 줄 하나) — 웹과 같은 필드
         'pass': {
-          's': 0, 'pt': 0, 'got': {'f': <dynamic>[], 'p': <dynamic>[]},
-          'day': {'d': '', 'src': <String, dynamic>{}, 'kc': 0}, 'intro': 0, 'mail': <dynamic>[],
+          's': 0,
+          'pt': 0,
+          'got': {'f': <dynamic>[], 'p': <dynamic>[]},
+          'day': {'d': '', 'src': <String, dynamic>{}, 'kc': 0},
+          'intro': 0,
+          'mail': <dynamic>[],
         },
         // 원정대의 정 (docs/content/BOND.md 7장): 동료별 호감 점수 · 오늘 길 위에서 말 건 동료 · 본 관계 이야기·처음 안내·단짝 토스트
         'aff': <String, dynamic>{},
@@ -141,10 +150,20 @@ class GameState {
       final got = p['got'] as Map;
       for (final w in const ['f', 'p']) {
         final v = got[w];
-        got[w] = v is List ? [for (final x in v) if (x is num && x.isFinite && x == x.truncate() && x >= 0 && x < 20) x] : <dynamic>[];
+        got[w] = v is List
+            ? [
+                for (final x in v)
+                  if (x is num && x.isFinite && x == x.truncate() && x >= 0 && x < 20) x
+              ]
+            : <dynamic>[];
       }
       if (p['day'] is! Map || (p['day'] as Map)['src'] is! Map) p['day'] = p0['day'];
-      p['mail'] = p['mail'] is List ? [for (final m in p['mail'] as List) if (m is Map && m['r'] is Map) m] : <dynamic>[];
+      p['mail'] = p['mail'] is List
+          ? [
+              for (final m in p['mail'] as List)
+                if (m is Map && m['r'] is Map) m
+            ]
+          : <dynamic>[];
       for (final k in const ['s', 'pt', 'intro']) {
         final v = p[k];
         if (v is! num || !v.isFinite) p[k] = 0;
@@ -155,23 +174,28 @@ class GameState {
     f.remove('buys');
     f.remove('sub');
     f.remove('grow');
-    // 광고 흔적 정리 (2026-11-16 광고 없앰, 웹 hydrate): 광고 버프·광고 횟수 칸
-    f.remove('adSpd');
-    asMap(f['daily'])?.remove('ad');
-    asMap(f['dun'])?.remove('ad');
-    asMap(f['bless'])?.remove('ad');
-    final att0 = asMap(f['att']);
-    if (att0 != null) {
-      for (final k in const ['ad', 'adw', 'adm']) {
-        att0.remove(k);
+    // 광고 흔적 정리 (2026-11-16 광고 없앰): 그때 남은 광고 버프·광고 횟수 칸은 한 번만 지움.
+    // 0.0.12에서 보상형 광고를 다시 넣었으므로, ads2 표시가 있는 저장의 광고 칸은 그대로 둠
+    if (!truthy(src['ads2'])) {
+      f['ads2'] = 1;
+      f.remove('adSpd');
+      asMap(f['daily'])?.remove('ad');
+      asMap(f['dun'])?.remove('ad');
+      asMap(f['bless'])?.remove('ad');
+      final att0 = asMap(f['att']);
+      if (att0 != null) {
+        for (final k in const ['ad', 'adw', 'adm']) {
+          att0.remove(k);
+        }
       }
-    }
-    final evs0 = asMap(f['evs']);
-    if (evs0 != null) {
-      for (final e in evs0.values) {
-        if (e is! Map) continue;
-        if (e['boss'] is Map) (e['boss'] as Map).remove('ad');
-        if (e['mg'] is Map) (e['mg'] as Map).remove('ad');
+      final evs0 = asMap(f['evs']);
+      if (evs0 != null) {
+        for (final e in evs0.values) {
+          if (e is! Map) continue;
+          if (e['boss'] is Map) (e['boss'] as Map).remove('ad');
+          if (e['mg'] is Map) (e['mg'] as Map).remove('ad');
+          if (e['yut'] is Map) (e['yut'] as Map).remove('ad');
+        }
       }
     }
     // 유니크 별 장수가 290장 → 100장으로 줄어든 뒤 처음 읽는 저장: 이미 쓴 카드로 새 기준 별까지 올림 (남은 카드는 그대로, 웹 hydrate)
@@ -274,7 +298,8 @@ class GameState {
         if (wSkins.containsKey(id) && v is List) {
           o['$id'] = [
             for (final y in v)
-              if ((y is num && y.isFinite ? y.floor() : num.tryParse('$y')?.floor() ?? 0) >= 0) (y is num && y.isFinite ? y.floor() : num.tryParse('$y')?.floor() ?? 0)
+              if ((y is num && y.isFinite ? y.floor() : num.tryParse('$y')?.floor() ?? 0) >= 0)
+                (y is num && y.isFinite ? y.floor() : num.tryParse('$y')?.floor() ?? 0)
           ];
         }
       }
@@ -299,8 +324,7 @@ class GameState {
   /// 처음 시작하는 게임 (웹 start(): hydrate({gold:60}))
   static GameState newGame(int now, int Function(GameState) rankIdx) => hydrate({'gold': 60}, now, rankIdx);
 
-  static GameState fromJson(String s, int now, int Function(GameState) rankIdx) =>
-      hydrate(jsonDecode(s) as Map<String, dynamic>, now, rankIdx);
+  static GameState fromJson(String s, int now, int Function(GameState) rankIdx) => hydrate(jsonDecode(s) as Map<String, dynamic>, now, rankIdx);
 
   String toJson() => jsonEncode(raw);
 

@@ -12,6 +12,7 @@ import '../core/data.dart';
 import '../core/event.dart' show evCards;
 import '../core/fmt.dart';
 import '../core/js.dart';
+import '../core/party_ui.dart';
 import '../core/village.dart';
 import '../game/controller.dart';
 import '../ui/fx.dart';
@@ -90,15 +91,42 @@ class PtPage extends StatelessWidget {
         Text.rich(TextSpan(children: const [
           TextSpan(text: '★', style: TextStyle(color: Color(0xFFFFD34A), fontWeight: FontWeight.w700)),
           TextSpan(text: ' 별 올리기 · '),
-          TextSpan(text: '▲', style: TextStyle(color: Color(0xFF7BE08F), fontWeight: FontWeight.w700)),
+          TextSpan(text: '▲ 더 셈', style: TextStyle(color: Color(0xFF7BE08F), fontWeight: FontWeight.w700)),
           TextSpan(text: ' 출전하면 더 셈'),
         ]), style: KdText.body(11.5, color: KdColors.muted)),
       ]),
-      const SizedBox(height: 8),
-      LayoutBuilder(builder: (_, cs) {
-        final w = (cs.maxWidth - 18) / 4;
-        return Wrap(spacing: 6, runSpacing: 10, children: [for (final id in ids) SizedBox(width: w, child: _gcell(id, pick: true, sel: id == sel, better: bb.contains(id)))]);
-      }),
+      // 원정대 A-3: 직업 자리 줄 — 같은 직업끼리만 바꿀 수 있으니 한 줄 안에서 비교 (카엘 자리는 카엘·카엘 촌장)
+      for (final j in jobSlots)
+        if (j == 'kael' ? ids.where((x) => x == 'kael' || x == GameCalc.chiefId).toList() : ids.where((x) => x != 'kael' && x != GameCalc.chiefId && jobOf[x] == j).toList()
+            case final row when row.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Row(key: ValueKey('jrow-$j'), children: [
+            if (j != 'kael') ...[jobIcon(j, size: 18), const SizedBox(width: 4)],
+            Text('${j == 'kael' ? '카엘' : jobName[j]} 자리', style: KdText.body(13, weight: FontWeight.w700)),
+            const SizedBox(width: 6),
+            Text('${row.where(c.owned).length}명', style: KdText.body(11.5, color: KdColors.muted)),
+            const Spacer(),
+            if (j != 'kael' && c.betterBench(j))
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                decoration: BoxDecoration(color: const Color(0xFF7BE08F), borderRadius: BorderRadius.circular(999)),
+                child: Text('더 센 동료가 있어요', style: KdText.body(11.5, color: const Color(0xFF1A1406), weight: FontWeight.w600)),
+              ),
+          ]),
+          LayoutBuilder(builder: (_, cs) {
+            final w = math.max(60.0, (cs.maxWidth - 24) / 5);
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(top: 12, bottom: 2),
+              child: Row(children: [
+                for (var i = 0; i < row.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  SizedBox(width: w, child: _gcell(row[i], pick: true, sel: row[i] == sel, better: bb.contains(row[i]))),
+                ],
+              ]),
+            );
+          }),
+        ],
       const SizedBox(height: 4),
       ..._nextGoal(),
     ];
@@ -117,7 +145,26 @@ class PtPage extends StatelessWidget {
         ],
       ]),
       const SizedBox(height: 8),
-      KdBuy(text: '추천 편성 · 가장 강한 동료로', kind: BuyKind.ghost, onTap: multi ? () => g.act((a) => a.autoForm()) : null),
+      // 원정대 A-2: 출전 원정대 전투력 + 「추천 편성 · 전투력 +6%」 (얼마나 좋아지는지 미리)
+      Text.rich(
+        TextSpan(children: [
+          const TextSpan(text: '출전 원정대 전투력 '),
+          TextSpan(text: fmt(c.power()), style: KdText.display(15, color: const Color(0xFFFFD34A))),
+        ]),
+        textAlign: TextAlign.center,
+        style: KdText.body(12.5, color: KdColors.muted),
+      ),
+      const SizedBox(height: 6),
+      () {
+        final ag = c.autoGain();
+        return KdBuy(
+          key: const ValueKey('autoForm'),
+          text: ag > .001 ? '추천 편성 · 전투력 ${pctTx(ag)}' : '추천 편성 · 지금이 가장 센 편성',
+          kind: ag > .001 ? BuyKind.gold : BuyKind.ghost,
+          glow: ag > .001,
+          onTap: multi && ag > .001 ? () => g.act((a) => a.autoForm()) : null,
+        );
+      }(),
     ];
   }
 
@@ -152,6 +199,18 @@ class PtPage extends StatelessWidget {
                   Text(j == 'kael' ? '카엘' : jobName[j]!, style: KdText.body(12, weight: FontWeight.w600)),
                 ]),
               ),
+              // 원정대 A-1: 역할 꼬리표 · Lv
+              if (id != null)
+                Container(
+                  margin: const EdgeInsets.only(top: 1, bottom: 1),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(color: const Color(0x595A6EAA), borderRadius: BorderRadius.circular(6)),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('${jobRole[j]}${id != 'kael' && id != GameCalc.chiefId ? ' · Lv.${orNum(g.state.lv[id], 1)}' : ''}',
+                        key: ValueKey('role-$j'), maxLines: 1, style: KdText.body(10.5, color: const Color(0xFFC9D6F5), height: 1.35)),
+                  ),
+                ),
               // ★★★ 대신 ★3, 길면 두 줄까지 (웹 .seat small, UX 점검 14)
               SizedBox(
                 width: double.infinity,
@@ -248,6 +307,8 @@ class PtPage extends StatelessWidget {
     final wk = !kael && !chief && c.working()[id] != null;
     final up = chief ? c.chiefCan() : gradeOf[id] == 'unique' ? c.uqCan(id) : c.cardReady().contains(id);
     final named = has || chief;
+    // 원정대 A-4: 지금 출전보다 세면 「▲ 더 셈」 (출전하면 원정대 전투력이 오를 때)
+    better = pick && !on && has && !kael && !chief && c.swapGain(id) >= .01; // 기획 검토 7번: 1% 이상일 때만
     final sub = kael
         ? ranks[c.rankIdx()].n
         : has
@@ -275,12 +336,12 @@ class PtPage extends StatelessWidget {
           padding: pick ? const EdgeInsets.fromLTRB(2, 9, 2, 5) : const EdgeInsets.fromLTRB(4, 10, 4, 7),
           decoration: BoxDecoration(
             color: KdColors.panel2,
-            border: Border.all(color: sel ? Colors.white : on && has ? KdColors.gold : KdColors.line, width: sel ? 2 : 1),
+            border: Border.all(color: sel ? Colors.white : on && has ? const Color(0xFF4A6FD8) : KdColors.line, width: sel ? 2 : on && has ? 1.5 : 1),
             borderRadius: BorderRadius.circular(12),
             boxShadow: sel
                 ? const [BoxShadow(color: Color(0x73FFC94A), blurRadius: 12, spreadRadius: 1)]
                 : on && has
-                    ? const [BoxShadow(color: Color(0x40FFC94A), blurRadius: 10)]
+                    ? const [BoxShadow(color: Color(0x664A6FD8), blurRadius: 8)]
                     : null,
           ),
           child: Stack(clipBehavior: Clip.none, children: [
@@ -292,14 +353,28 @@ class PtPage extends StatelessWidget {
               Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: KdText.body(pick ? 11 : 12.5, color: KdColors.muted)),
             ]),
             // 원정대 격자: ★ 별 올리기 · ▲ 출전하면 더 셈 (웹 .gbd)
-            if (pick && (up || better))
+            if (pick && up)
               Positioned(
                 top: -14,
                 right: -2,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5),
-                  decoration: BoxDecoration(color: up ? const Color(0xFFFFD34A) : const Color(0xFF7BE08F), borderRadius: BorderRadius.circular(999)),
-                  child: Text(up ? '★' : '▲', style: KdText.body(11, color: const Color(0xFF1A1406), weight: FontWeight.w700, height: 1.45)),
+                  decoration: BoxDecoration(color: const Color(0xFFFFD34A), borderRadius: BorderRadius.circular(999)),
+                  child: Text('★', style: KdText.body(11, color: const Color(0xFF1A1406), weight: FontWeight.w700, height: 1.45)),
+                ),
+              ),
+            if (pick && better && !up)
+              Positioned(
+                top: -14,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    key: ValueKey('better-$id'),
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    decoration: BoxDecoration(color: const Color(0xFF7BE08F), borderRadius: BorderRadius.circular(999)),
+                    child: Text('▲ 더 셈', maxLines: 1, style: KdText.body(10.5, color: const Color(0xFF1A1406), weight: FontWeight.w700, height: 1.45)),
+                  ),
                 ),
               ),
             if (up && !pick)
@@ -321,8 +396,8 @@ class PtPage extends StatelessWidget {
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5),
-                    decoration: BoxDecoration(color: KdColors.gold, borderRadius: BorderRadius.circular(6)),
-                    child: Text('출전', style: KdText.body(10.5, color: KdColors.goldInk, weight: FontWeight.w700, height: 1.4)),
+                    decoration: BoxDecoration(color: const Color(0xFF2B4AA8), borderRadius: BorderRadius.circular(6)),
+                    child: Text('출전', style: KdText.body(10.5, color: Colors.white, weight: FontWeight.w700, height: 1.4)),
                   ),
                 ),
               ),
@@ -345,6 +420,7 @@ class PtPage extends StatelessWidget {
     bool full(String x) => c.cardOpen(x) && c.recStar(x) >= c.starMax(x);
     bool uqFull(String x) => c.owned(x) && c.recStar(x) >= c.starMax(x);
     final ids = sorted.where((x) => !full(x)).toList();
+    final soon = [for (final x in c.soonList()) x.$1];
     final upN = ready.length + (c.chiefCan() ? 1 : 0) + (c.uqCan(GameCalc.ttukId) ? 1 : 0) + (c.uqCan(GameCalc.lucId) ? 1 : 0) + (c.uqCan(GameCalc.goldId) ? 1 : 0);
     TextSpan gt(String n, int col) => TextSpan(text: n, style: TextStyle(color: Color(col), fontWeight: FontWeight.w700));
     final uc = c.owned(GameCalc.chiefId) || c.chiefSoon() || c.ucard > 0;
@@ -403,12 +479,20 @@ class PtPage extends StatelessWidget {
             ),
           ]),
         ),
+      dexTop(g),
       if (upN > 0) _upBar(upN, ready.isNotEmpty),
-      if (uc && !uqFull(GameCalc.chiefId)) _ucard(GameCalc.chiefId),
-      if (!uqFull(GameCalc.ttukId)) _ucard(GameCalc.ttukId),
-      if (!uqFull(GameCalc.lucId)) _ucard(GameCalc.lucId),
-      if (!uqFull(GameCalc.goldId)) _ucard(GameCalc.goldId),
-      for (final id in ids) _ccard(id),
+      for (final id in ids.where(ready.contains)) _ccard(id),
+      // 원정대 C-2: 「곧 만날 동료」 거의 다 모은 순 (모집·유니크 함께)
+      if (soon.isNotEmpty) ...[const SizedBox(height: 8), const KdSec('곧 만날 동료', small: '거의 다 모은 순')],
+      for (final id in soon)
+        if (id == GameCalc.chiefId || id == GameCalc.ttukId || id == GameCalc.lucId || id == GameCalc.goldId)
+          if (id != GameCalc.chiefId || uc) _ucard(id) else const SizedBox.shrink()
+        else
+          _ccard(id),
+      for (final u in [GameCalc.chiefId, GameCalc.ttukId, GameCalc.lucId, GameCalc.goldId])
+        if (!soon.contains(u) && !uqFull(u) && (u != GameCalc.chiefId || uc)) _ucard(u),
+      if (ids.any((x) => !ready.contains(x) && !soon.contains(x))) ...[const SizedBox(height: 8), const KdSec('만난 동료')],
+      for (final id in ids.where((x) => !ready.contains(x) && !soon.contains(x))) _ccard(id),
       if (maxed.isNotEmpty) ...[
         const SizedBox(height: 4),
         KdSec('별을 모두 모은 동료', small: '${maxed.length}명'),
@@ -667,30 +751,48 @@ void compSheet(GameController g, String id) {
             ]),
             children: [
               Text(cd.desc, style: KdText.body(13, color: KdColors.muted, height: 1.5)),
-              KdKv('공격 · 체력', '${fmt(t.atk)} · ${fmt(t.hp)}'),
+              // 원정대 B: 비교 띠 · 능력치 비교 표 · 스킬 ★ 단계 · 다음 별 · 호감도
+              if (compBand(g, id) case final b?) b,
+              compTable(g, id) ?? KdKv('공격 · 체력', '${fmt(t.atk)} · ${fmt(t.hp)}'),
               KdKv('전투력', fmt(c.cPow(id))),
+              compSkill(g, id),
+              if (compNext(g, id) case final n?) n,
               if (c.affOk(id) && c.owned(id)) AffLine(c, id),
-              SkillBox(id),
               VillageSkillBox(c, id),
-              if (gradeOf[id] == 'unique' && c.recStar(id) < c.starMax(id))
-                KdActs(buttons: [
-                  KdAct('★ 올리기 · 유니크 카드 ${c.ucard} / ${c.starNeed(id) ?? 0}',
-                      primary: c.uqCan(id), onTap: c.uqCan(id) ? () => g.act((a) => a.uqUp(id)) : null),
-                ]),
+              () {
+                final uq = gradeOf[id] == 'unique', n = uq ? c.ucard : orNum(g.state.cards?[id], 0), need = c.starNeed(id) ?? 1;
+                final mx = c.recStar(id) >= c.starMax(id), can = uq ? c.uqCan(id) : !mx && n >= need;
+                return Row(children: [
+                  Expanded(
+                    child: KdBuy(
+                      key: const ValueKey('cdLv'),
+                      label: '레벨업 Lv.${lv + 1}',
+                      cost: cost,
+                      costIcon: goldIcon,
+                      minWidth: 0,
+                      onTap: g.state.gold >= cost ? () => g.act((a) => a.levelUp(id)) : null,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: KdBuy(
+                      key: const ValueKey('cdStar'),
+                      label: '★ 올리기',
+                      text: mx ? '별 모두 모음' : can ? '${uq ? '유니크' : '카드'} $n/$need' : '${uq ? '유니크 카드' : '카드'} ${need - n}장 더 필요',
+                      kind: can ? BuyKind.gold : BuyKind.ghost,
+                      glow: can,
+                      minWidth: 0,
+                      onTap: can ? () => g.act((a) => uq ? a.uqUp(id) : a.recruitUp(id)) : null,
+                    ),
+                  ),
+                ]);
+              }(),
             ],
             acts: KdActs(buttons: [
-              on
-                  ? KdAct('닫기', onTap: () => Navigator.of(ctx).pop())
-                  : KdAct('출전시키기', onTap: () => g.act((a) => a.setMember(job, id))),
-              KdAct(
-                '레벨업',
-                primary: true,
-                onTap: g.state.gold >= cost ? () => g.act((a) => a.levelUp(id)) : null,
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text('레벨업', style: KdText.body(11, color: KdColors.goldInk.withValues(alpha: .8), weight: FontWeight.w600, height: 1.2)),
-                  iconNum(goldIcon, fmt(cost), style: KdText.figure(15, color: KdColors.goldInk)),
-                ]),
-              ),
+              KdAct('닫기', primary: on, onTap: () => Navigator.of(ctx).pop()),
+              if (!on)
+                KdAct('출전${c.slotMember(job) != null ? ' (${comps[c.slotMember(job)]!.n}와 바꾸기)' : ''}',
+                    primary: true, onTap: () => g.act((a) => a.setMember(job, id))),
             ]),
           );
         },
@@ -999,13 +1101,13 @@ class PtPanel extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Expanded(
-          child: _btn('tpStar', c.recStar(id) > 0 ? '★ 올리기' : '맞이하기', mx ? '별 모두 모음' : '${uq ? '유니크' : '카드'} $n/$need',
+          child: _btn('tpStar', c.recStar(id) > 0 ? '★ 올리기' : '맞이하기', mx ? '별 모두 모음' : can ? '${uq ? '유니크' : '카드'} $n/$need' : '${uq ? '유니크 카드' : '카드'} ${need - n}장 더 필요',
               glow: can, onTap: can ? () => g.act((a) => uq ? a.uqUp(id) : a.recruitUp(id)) : null),
         ),
         const SizedBox(width: 6),
         Expanded(
           child: _btn('tpGo', on ? '출전 중' : '출전', on || cur == null ? '${jobName[jj]} 자리' : '${comps[cur]!.n}와 바꾸기',
-              kind: BuyKind.ghost, onTap: on ? null : () => g.act((a) => a.setMember(jj, id))),
+              kind: on ? BuyKind.ghost : BuyKind.gold, onTap: on ? null : () => g.act((a) => a.setMember(jj, id))),
         ),
       ];
     }
@@ -1037,6 +1139,7 @@ class PtPanel extends StatelessWidget {
             KdBuy(key: const ValueKey('tpMore'), kind: BuyKind.ghost, small: true, minWidth: 0, text: '자세히', onTap: () => chief ? chiefSheet(g) : compSheet(g, id)),
           ],
         ]),
+        if (compBand(g, id) case final b?) ...[const SizedBox(height: 6), b],
         const SizedBox(height: 8),
         IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: acts)),
         const SizedBox(height: 6),
@@ -1055,4 +1158,154 @@ class PtPanel extends StatelessWidget {
       ]),
     );
   }
+}
+
+// ════════ 원정대 화면 개선 A~C (claude/PROTO_PARTY_UI.md · 0.0.12 — 웹 compParts·compBand·dexTop·soonList) ════════
+/// B-2 비교 띠: 「○○ 대신 출전하면 원정대 전투력 +9%」 · 출전 중이면 「출전 중 · ○○ 자리 (역할)」
+Widget? compBand(GameController g, String id) {
+  final c = g.calc;
+  if (id == 'kael' || id == GameCalc.chiefId || !c.owned(id)) return null;
+  final j = jobOf[id]!, cur = c.slotMember(j);
+  if (cur == id) return _band('출전 중 · ${jobName[j]} 자리 (${jobRole[j]})', null, key: const ValueKey('tpband'));
+  if (cur == null) return null;
+  final gn = c.swapGain(id);
+  return _band('${comps[cur]!.n} 대신 출전하면 원정대 전투력 ', gn, key: const ValueKey('tpband'));
+}
+
+Widget _band(String t, num? gn, {Key? key}) {
+  final up = gn != null && gn > .001, dn = gn != null && gn < -.001;
+  return Container(
+    key: key,
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+    decoration: BoxDecoration(
+      color: up ? const Color(0x247BE08F) : const Color(0x0FFFFFFF),
+      border: Border.all(color: up ? const Color(0x997BE08F) : gn == null ? const Color(0x994A6FD8) : KdColors.line),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Text.rich(
+      TextSpan(children: [
+        TextSpan(text: t),
+        if (gn != null)
+          TextSpan(text: pctTx(gn), style: TextStyle(fontWeight: FontWeight.w700, color: up ? KdColors.good : dn ? const Color(0xFFFF8A98) : KdColors.fg)),
+      ]),
+      textAlign: TextAlign.center,
+      style: KdText.body(12.5, color: up ? const Color(0xFFD8F7DE) : gn == null ? const Color(0xFFC9D6F5) : KdColors.fg),
+    ),
+  );
+}
+
+/// B-3 능력치 비교 표: 공격 · 체력 · 공격 속도 — 이 동료 / 지금 출전 동료 / 차이
+Widget? compTable(GameController g, String id) {
+  final c = g.calc;
+  if (id == 'kael' || id == GameCalc.chiefId || !c.owned(id)) return null;
+  final j = jobOf[id]!, cur = c.slotMember(j);
+  if (cur == null || cur == id) return null;
+  final a = c.stats(id), b = c.stats(cur);
+  TableRow row(String n, num x, num y, String Function(num) f) {
+    final d = x - y;
+    return TableRow(children: [
+      _td(n, left: true, muted: true),
+      _td(f(x)),
+      _td(f(y)),
+      _td('${d > 0 ? '▲' : d < 0 ? '▼' : ''}${f(d.abs())}', color: d > 0 ? KdColors.good : d < 0 ? const Color(0xFFFF8A98) : null),
+    ]);
+  }
+
+  return Table(
+    key: const ValueKey('tpcmp'),
+    columnWidths: const {0: FlexColumnWidth(1.2), 1: FlexColumnWidth(1), 2: FlexColumnWidth(1), 3: FlexColumnWidth(1)},
+    children: [
+      TableRow(children: [_td('', left: true), _td(comps[id]!.n, muted: true), _td(comps[cur]!.n, muted: true), _td('차이', muted: true)]),
+      row('공격', a.atk, b.atk, fmt),
+      row('체력', a.hp, b.hp, fmt),
+      row('공격 속도', a.aps, b.aps, (v) => v.toStringAsFixed(2)),
+    ],
+  );
+}
+
+Widget _td(String t, {bool left = false, bool muted = false, Color? color}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
+      child: Text(t,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: left ? TextAlign.left : TextAlign.right,
+          style: KdText.figure(12, color: color ?? (muted ? KdColors.muted : KdColors.fg), weight: FontWeight.w400)),
+    );
+
+/// B-4 스킬 + ★1 기본 · ★3 효과 ×1.3 · ★5 효과 ×1.6 (지금 단계 금색, 모집·유니크 동료만)
+Widget compSkill(GameController g, String id) {
+  final c = g.calc, sk = skills[id]!, rec = GameCalc.isRec(id) || id == GameCalc.chiefId, sv = c.recStar(id);
+  return Row(key: const ValueKey('tpsk'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+    kdImg('assets/game/skills/skill_$id.png', w: 34, h: 34),
+    const SizedBox(width: 8),
+    Expanded(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(sk.n, style: KdText.body(13, weight: FontWeight.w700)),
+        Text(sk.d, style: KdText.body(12, color: KdColors.muted, height: 1.35)),
+        if (rec) ...[
+          const SizedBox(height: 3),
+          Wrap(spacing: 4, runSpacing: 4, children: [
+            for (final (n, t) in const [(1, '★1 기본'), (3, '★3 효과 ×1.3'), (5, '★5 효과 ×1.6')])
+              () {
+                final on = n == 1 ? sv < 3 : n == 3 ? sv >= 3 && sv < 5 : sv >= 5;
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: on ? const Color(0xFFFFD34A) : null,
+                    border: Border.all(color: on ? const Color(0xFFFFD34A) : KdColors.line),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(t, style: KdText.body(11, color: on ? const Color(0xFF1A1406) : KdColors.muted, weight: on ? FontWeight.w700 : FontWeight.w400)),
+                );
+              }(),
+          ]),
+        ],
+      ]),
+    ),
+  ]);
+}
+
+/// B-4 다음 별까지 카드 진행 막대 (72/120)
+Widget? compNext(GameController g, String id) {
+  final c = g.calc;
+  if (id == 'kael' || id == GameCalc.chiefId || !c.owned(id) || c.recStar(id) >= c.starMax(id)) return null;
+  final uq = gradeOf[id] == 'unique', n = uq ? c.ucard : orNum(g.state.cards?[id], 0), need = c.starNeed(id) ?? 1;
+  return Row(key: const ValueKey('tpnx'), children: [
+    Flexible(
+      flex: 3,
+      child: Text('다음 별 ★${c.recStar(id) + 1}까지 ${uq ? '유니크 카드' : '카드'}',
+          maxLines: 1, overflow: TextOverflow.ellipsis, style: KdText.body(11.5, color: KdColors.muted)),
+    ),
+    const SizedBox(width: 6),
+    Expanded(flex: 2, child: XpBar(n / need)),
+    const SizedBox(width: 6),
+    Text('$n / $need', style: KdText.figure(11.5, color: KdColors.muted, weight: FontWeight.w400)),
+  ]);
+}
+
+/// C-1 카드 도감 위 요약: 만난 동료 · 유니크 카드 보유 · 얻는 곳
+Widget dexTop(GameController g) {
+  final (m, t) = g.calc.metCount();
+  return Container(
+    key: const ValueKey('dexTop'),
+    margin: const EdgeInsets.only(top: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(color: KdColors.panel2, border: Border.all(color: KdColors.line), borderRadius: BorderRadius.circular(12)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('만난 동료 $m / $t', style: KdText.body(13.5, weight: FontWeight.w700)),
+      const SizedBox(height: 4),
+      XpBar(t > 0 ? m / t : 0),
+      const SizedBox(height: 6),
+      Row(children: [
+        kdImg('assets/game/ui/card_unique.png', w: 18, h: 18),
+        const SizedBox(width: 4),
+        Text.rich(TextSpan(children: [
+          const TextSpan(text: '유니크 카드 '),
+          TextSpan(text: '${g.calc.ucard}', style: const TextStyle(color: Color(0xFF3EE08F), fontWeight: FontWeight.w700)),
+          const TextSpan(text: '장'),
+        ]), style: KdText.body(12.5)),
+      ]),
+      Text('원정 일지 · 시련의 탑 10층마다 · 출석 7일마다 · 랭킹 시즌에서 받아요', style: KdText.body(11.5, color: KdColors.muted)),
+    ]),
+  );
 }

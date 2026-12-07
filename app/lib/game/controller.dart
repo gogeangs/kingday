@@ -16,7 +16,9 @@ import 'package:image_picker/image_picker.dart';
 
 import '../battle/battle_game.dart';
 import '../battle/sim.dart';
+import 'ads.dart';
 import '../core/actions.dart';
+import '../core/ads_def.dart';
 import '../core/attendance.dart';
 import '../core/bond.dart';
 import '../core/boss_ready.dart';
@@ -59,6 +61,7 @@ part 'controller_map.dart';
 part 'controller_mg.dart';
 part 'controller_part2.dart';
 part 'controller_retire.dart';
+part 'controller_reward_ads.dart';
 part 'controller_return.dart';
 part 'controller_story.dart';
 part 'controller_village.dart';
@@ -764,9 +767,9 @@ final List<String> rankImg = wRankimg.cast<String>();
 
 /// 방치 보상 창의 작은 「2배」 버튼 (웹 .dblrow button)
 class _DblBtn extends StatelessWidget {
-  const _DblBtn({required this.text, this.icon, required this.onTap});
+  const _DblBtn({super.key, required this.text, this.sub, this.icon, required this.onTap});
   final String text;
-  final String? icon;
+  final String? sub, icon;
   final VoidCallback onTap;
 
   @override
@@ -781,6 +784,7 @@ class _DblBtn extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon != null) ...[kdImg(icon!, w: 14, h: 14), const SizedBox(width: 3)],
               Text(text, style: KdText.body(12.5, color: const Color(0xFFFFE08A), weight: FontWeight.w700)),
+              if (sub != null) ...[const SizedBox(width: 3), Text(sub!, style: KdText.body(11.5, color: KdColors.muted))],
             ]),
           ),
         ),
