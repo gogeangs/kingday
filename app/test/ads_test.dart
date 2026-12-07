@@ -33,6 +33,7 @@ void main() {
   test('하루 횟수는 광고가 있던 때 값 · 날짜가 바뀌면 다시', () {
     final c = calcFor(base());
     expect({for (final d in adDefs.values) d.k: d.n}, {'retry': 5, 'spd': 4, 'farm': 2, 'offline': 2, 'att': 2, 'dun': 1, 'bless': 1});
+    expect(adOfflineMul, 1.5, reason: '기획 12-08: 방치 보상 광고는 ×1.5 (이삭 2배는 그대로)');
     for (var i = 0; i < 5; i++) {
       c.adCount('retry');
     }

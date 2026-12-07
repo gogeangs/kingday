@@ -24,7 +24,7 @@ const Map<String, AdDef> adDefs = {
   'retry': AdDef('retry', 5, '성주 다시 도전 · 공격력 +30%'),
   'spd': AdDef('spd', 4, '전투 속도 x3 · 30분'),
   'farm': AdDef('farm', 2, '자라는 작물 바로 키우기'),
-  'offline': AdDef('offline', 2, '방치 보상 2배'),
+  'offline': AdDef('offline', 2, '방치 보상 ×1.5'),
   'att': AdDef('att', 2, '출석 보상 2배'),
   'dun': AdDef('dun', 1, '던전 입장권 +1'),
   'bless': AdDef('bless', 1, '축복 한 번 더'),
@@ -32,6 +32,9 @@ const Map<String, AdDef> adDefs = {
 
 /// 광고 보고 다시 도전: 그 성주전 동안 원정대 공격력 배수
 const num retryAtkMul = 1.3;
+
+/// 광고 보고 방치 보상: ×1.5 (기획 12-08 — 방치 ×1.5가 이미 들어간 값이라 2배는 너무 큼. 이삭 20으로 2배는 그대로)
+const num adOfflineMul = 1.5;
 
 /// 광고 보고 전투 속도 x3: 30분
 const int adSpdMs = 30 * 60 * 1000;

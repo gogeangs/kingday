@@ -43,6 +43,13 @@ extension GameReturnX on GameController {
           toast('세금 2배! 골드 +${fmt(g)}');
         }
 
+        // 광고는 ×1.5 (기획 12-08) — 받은 만큼의 절반을 더
+        void adMore() {
+          final add = g * (adOfflineMul - 1);
+          state.gold = state.gold + add;
+          toast('세금 ×1.5! 골드 +${fmt(add)}');
+        }
+
         return KdSheetBody(
           illust: 'offline',
           eyebrow: '돌아온 카엘',
@@ -71,10 +78,10 @@ extension GameReturnX on GameController {
                 Expanded(
                   child: _DblBtn(
                     key: const ValueKey('offAd'),
-                    text: '▶ 광고 2배',
+                    text: '▶ 광고 ×1.5',
                     sub: '· $adN회',
                     // 창을 닫고 「닫힌 다음」 광고를 띄움 (바로 부르면 창이 아직 열린 것으로 보여 광고가 안 뜸)
-                    onTap: () => chainSheet(c, () => watchAd('offline', twice)),
+                    onTap: () => chainSheet(c, () => watchAd('offline', adMore)),
                   ),
                 ),
                 const SizedBox(width: 6),
