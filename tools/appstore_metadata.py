@@ -56,6 +56,14 @@ def main(version):
         print('버전', v['id'], v['attributes']['versionString'], v['attributes']['appStoreState'])
     edit = [v for v in vs if v['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')]
     if not edit:
+        # 새 버전 만들기 (공개된 버전만 있을 때) — 수동 출시
+        nv = call('POST', '/appStoreVersions', {'data': {'type': 'appStoreVersions',
+                  'attributes': {'platform': 'IOS', 'versionString': version, 'releaseType': 'MANUAL'},
+                  'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})['data']
+        print('새 버전 만듦', nv['id'], version)
+        vs = call('GET', f'/apps/{aid}/appStoreVersions', params={'filter[platform]': 'IOS', 'limit': 20})['data']
+        edit = [v for v in vs if v['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')]
+    if not edit:
         sys.exit('::error::편집할 수 있는 버전이 없어요')
     ver = edit[0]
     vid = ver['id']
