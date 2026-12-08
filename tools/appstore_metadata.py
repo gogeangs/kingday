@@ -63,14 +63,15 @@ def main(version):
         call('PATCH', f'/appStoreVersions/{vid}', {'data': {'type': 'appStoreVersions', 'id': vid, 'attributes': {'versionString': version}}})
         print('버전 번호 →', version)
     cp = open(os.path.join(MD, 'copyright.txt'), encoding='utf-8').read().strip()
-    call('PATCH', f'/appStoreVersions/{vid}', {'data': {'type': 'appStoreVersions', 'id': vid, 'attributes': {'copyright': cp}}})
+    call('PATCH', f'/appStoreVersions/{vid}', {'data': {'type': 'appStoreVersions', 'id': vid, 'attributes': {'copyright': cp, 'releaseType': 'MANUAL'}}})
     print('저작권', cp)
 
     # 버전 글 (설명·키워드·프로모션·지원/마케팅 URL)
     locs = call('GET', f'/appStoreVersions/{vid}/appStoreVersionLocalizations')['data']
     loc = next((l for l in locs if l['attributes']['locale'].startswith('ko')), None)
     attrs = {'description': read('description.txt'), 'keywords': read('keywords.txt'), 'promotionalText': read('promotional_text.txt'),
-             'supportUrl': read('support_url.txt'), 'marketingUrl': read('marketing_url.txt')}
+             'supportUrl': read('support_url.txt'), 'marketingUrl': read('marketing_url.txt'),
+             'whatsNew': read('release_notes.txt')}
     attrs = {k: v for k, v in attrs.items() if v}
     if loc:
         call('PATCH', f"/appStoreVersionLocalizations/{loc['id']}", {'data': {'type': 'appStoreVersionLocalizations', 'id': loc['id'], 'attributes': attrs}})
