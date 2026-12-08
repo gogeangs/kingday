@@ -2,6 +2,9 @@
     <!-- 서버(랭킹·우편·클라우드 저장)에 연결 -->
     <uses-permission
         android:name="android.permission.INTERNET"/>
+    <!-- 보상형 광고(AdMob)용 광고 ID — Play 「광고 ID 사용함」 신고와 맞춤 (Android 13+) -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"/>
     <application
         android:label="왕이 되는 그날까지"
         android:name="${applicationName}"
