@@ -1,0 +1,25 @@
+# App Store 버전 출시 (손으로 실행) — 「개발자 출시 대기 중」인 버전에 「이 버전 출시」를 누른 것과 같음.
+# 대표님 확인을 받은 뒤에만 실행. 다른 상태면 아무것도 하지 않고 멈춘다 (tools/appstore_publish.py).
+# 키는 GitHub Secrets(APPSTORE_KEY_ID · APPSTORE_ISSUER_ID · APPSTORE_KEY_P8)만 쓴다.
+name: appstore-publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '출시할 버전 (예: 0.0.12)'
+        required: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install --quiet pyjwt cryptography requests
+      - name: 출시
+        env:
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+        run: python3 tools/appstore_publish.py "${{ inputs.version }}"
