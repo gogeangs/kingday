@@ -1,6 +1,6 @@
 // 신년축제 (docs/content/EVENT_NEWYEAR.md): 윷놀이 판·복주머니·출석·등불 상점·새해 첫날·설날·전투 등불·윷이
 // 웹과 같은 결과인지 — 같은 저장·같은 날짜·같은 난수로 같은 조작을 해서 매 단계 저장 칸을 비교.
-// 정답 값: node tools/parity/make_ny_fixtures.js (웹 index.html 코드를 그대로 실행)
+// 정답 값: test/fixtures/ny_parity.json (웹 index.html 코드를 그대로 실행해 뽑은 값, 2026-12 웹을 닫으며 고정 — app/README.md 「정답 값」)
 import 'dart:convert';
 import 'dart:io';
 

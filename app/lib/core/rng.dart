@@ -16,7 +16,7 @@ class SystemRandom implements KdRandom {
   double next() => _r.nextDouble();
 }
 
-/// tools/parity/load_web.js 의 mulberry32 와 비트 단위로 같은 생성기.
+/// 웹 코드의 mulberry32 와 비트 단위로 같은 생성기 (시험 정답 값이 이 난수로 뽑힘).
 class Mulberry32 implements KdRandom {
   Mulberry32(int seed) : _a = seed & _m;
   static const _m = 0xFFFFFFFF;

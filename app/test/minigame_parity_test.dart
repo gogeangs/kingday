@@ -1,4 +1,4 @@
-// 선물 배달: 웹 mgStep 과 같은 판 번호·같은 누름이면 같은 점수 (정답 값: tools/parity/make_mg_fixtures.js)
+// 선물 배달: 웹 mgStep 과 같은 판 번호·같은 누름이면 같은 점수 (정답 값: test/fixtures/mg_parity.json, 2026-12 고정)
 import 'dart:convert';
 import 'dart:io';
 

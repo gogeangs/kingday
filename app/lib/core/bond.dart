@@ -10,7 +10,7 @@ import 'calc.dart';
 import 'data.dart';
 import 'js.dart';
 import 'village.dart';
-import 'web_data.g.dart';
+import 'game_data.dart';
 
 /// 관계 이야기 한 장면 (웹 BONDS)
 class BondDef {

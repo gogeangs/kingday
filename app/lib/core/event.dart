@@ -1,6 +1,6 @@
 /// 정기 이벤트 (docs/content/EVENT_SNOW.md · EVENT_NEWYEAR.md) — 웹 index.html 「정기 이벤트 틀」 구역(EVT·evS·evKill·눈사람 대장·
 /// 출석·상점·크리스마스 주간·외형 · 신년축제 윷놀이 판·복주머니·새해 첫날·설날)을 그대로 옮긴 것.
-/// 표는 web_data.g.dart 의 wEvt·wMgev·wSkins·wYutb·wYutr·wSeol(웹 evInstall·nyInstall 뒤의 표).
+/// 표는 game_data.dart 의 wEvt·wMgev·wSkins·wYutb·wYutr·wSeol(웹 evInstall·nyInstall 뒤의 표).
 /// 표 안의 함수(보스 보상 win·mile, 끝 장면 대사 end, 외형 꼬리표 tag)는 JSON 으로 옮겨지지 않아 여기서 같은 식으로 둔다.
 ///
 /// 저장: S.evs[이벤트 id] = { sf, day, boss, att, shop, seen, xm, mg, hi, yut, bok, first } (웹과 같은 칸) · S.skin · S.skins · S.seol
@@ -16,7 +16,7 @@ import 'data.dart';
 import 'fmt.dart';
 import 'js.dart';
 import 'profile_data.dart';
-import 'web_data.g.dart';
+import 'game_data.dart';
 
 Map<String, dynamic> _m(Object? v) => (v as Map).cast<String, dynamic>();
 List<Map<String, dynamic>> _ml(Object? v) => [for (final x in (v as List? ?? const [])) _m(x)];

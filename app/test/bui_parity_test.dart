@@ -1,5 +1,5 @@
 // 전투 화면 개선 A~D (claude/PROTO_BATTLE_UI.md · 0.0.12): 성주 준비도·진 기록·기다림·화력 알림 이유·졌을 때 강화 3개가
-// 웹과 같은 값인지. 정답 값: node tools/parity/make_bui_fixtures.js
+// 웹과 같은 값인지. 정답 값: test/fixtures/bui_parity.json (2026-12 웹을 닫으며 고정 — app/README.md 「정답 값」)
 import 'dart:convert';
 import 'dart:io';
 

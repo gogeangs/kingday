@@ -66,7 +66,7 @@
 ## 5. 저장 데이터·서버
 - 새 필드 없음. `S.boxLv`가 10을 넘을 수 있게 되고, 장비 `g`가 6(태초)일 수 있음.
 - 서버: 변경 없음. (랭킹에 장비 등급을 보내지 않음)
-- 웹·앱 같은 규칙. `GRADES`·`BASE_ODDS`는 앱이 웹에서 자동으로 옮겨 감(`tools/parity/gen_dart_data.js`) → 앱의 「등급 6개」 가정 코드 점검 필요.
+- 웹·앱 같은 규칙. `GRADES`·`BASE_ODDS`는 앱이 웹에서 자동으로 옮겨 감(`tools/parity/gen_dart_data.js`, 2026-12부터는 앱 `game_data.dart`의 `wGrades`·`wBaseOdds`가 원본) → 앱의 「등급 6개」 가정 코드 점검 필요.
 
 ## 6. 필요한 그림 (ChatGPT, 최대 3장)
 

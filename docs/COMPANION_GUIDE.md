@@ -115,7 +115,7 @@
 | `NPCID` | `'이름':'xxx'` (대화 초상화 연결) |
 | `tools/extract_skill_fx.py` | `build(...)` 한 줄 |
 
-수정 후: `node --check`로 문법 확인 → 화면 확인 → `python3 tools/build_sw.py` → 브랜치·PR·병합 → Artifact 갱신.
+수정 후(2026-12 웹을 닫은 뒤): 앱 데이터 표 `app/lib/core/game_data.dart`·앱 코드를 고침 → `flutter analyze`·`flutter test` → 화면 확인 → 브랜치·PR → 합치기 규칙대로(앱이 바뀌면 기획이 합침). 위 표의 웹 이름(`COMP` 등)은 game_data.dart의 `w…` 표에 같은 이름으로 있음.
 
 ## 7. 검증 체크리스트
 
@@ -132,7 +132,7 @@
 - 대표님과의 대화는 **한국어**, 쉬운 말. 결과 먼저, 확인한 것 덧붙이기.
 - 한 번에 한 명씩: 기획안 → 대표님 선택 → 프롬프트(공통 규칙 포함) → 그림 받기 → 반영 → 확인.
 - 프롬프트는 이미지 10장 미만 묶음으로.
-- 모든 변경은 브랜치 → PR → main 병합(커밋 끝 Co-Authored-By). 그림·index.html 수정 시 `tools/build_sw.py` 먼저.
+- 모든 변경은 브랜치 → PR(커밋 끝 Co-Authored-By). 앱이 바뀌는 작업은 기획이 확인하고 합침. (예전 「index.html 수정 시 build_sw.py」 규칙은 2026-12 웹을 닫으며 없앰)
 - Artifact(게임 미리보기)는 기존 것 `https://claude.ai/artifact/26Z44Ky2mZqWMCgtxpSczb`에 갱신(새로 만들지 않기). 새 그림 파일은 `files`로 함께 올리기.
 
 ## 9. 새 세션 시작 문장 (복사용)

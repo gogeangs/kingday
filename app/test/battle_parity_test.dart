@@ -1,7 +1,7 @@
 // 전투가 웹과 똑같이 진행되는지 확인하는 테스트.
 //
 // 정답 값(test/fixtures/battle_parity.json)은 웹 index.html 의 step() 을 Node 에서 그대로 돌려 뽑은 것이다.
-//   node tools/parity/make_battle_fixtures.js
+// 2026-12 웹을 닫으며 그 값을 고정함 — 바꿀 때는 app/README.md 「정답 값」
 // 같은 저장 데이터·같은 화면 크기·같은 씨앗의 난수로 앱 전투(BattleSim)를 돌려 0.5초마다 상태를 비교한다.
 import 'dart:convert';
 import 'dart:io';

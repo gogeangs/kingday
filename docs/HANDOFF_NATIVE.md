@@ -3,6 +3,8 @@
 작성일: 2026-10-20 · 대상: 새 작업 세션
 이 문서 하나로 지금까지의 상태를 파악하고 네이티브 앱 전환을 시작할 수 있게 정리했다.
 
+> **2026-12 웹 코드 정리:** 웹 게임은 닫았고 원본은 앱(`app/`)입니다. 이 문서에 나오는 `index.html`(게임 코드)·`tools/build_sw.py`·`tools/*_sim.py`·`tools/parity/*`는 지웠습니다(git 기록에만 남음). 데이터 표 원본은 `app/lib/core/game_data.dart`, 시험 정답 값은 `app/test/fixtures/`에 고정, 확률 안내는 `app/test/odds_page_test.dart`로 만듭니다 — `app/README.md` 참고.
+
 ---
 
 ## 1. 지금 상태 한눈에
@@ -175,7 +177,7 @@ docs/           GAME_DESIGN.md, RANKING.md, BACKLOG.md, DESIGN_BRIEF.md, ART_ASS
 
 - 대표님과의 대화는 **한국어**, 쉬운 말로. 결과를 먼저 말하고 확인한 내용을 덧붙인다.
 - 모든 변경은 브랜치 → PR → main 병합. 커밋 끝에 Co-Authored-By 표기.
-- `index.html` 또는 그림을 바꾸면 **커밋 전 `python3 tools/build_sw.py` 실행**.
+- ~~`index.html` 또는 그림을 바꾸면 커밋 전 `python3 tools/build_sw.py` 실행~~ → 2026-12 웹을 닫으며 없앤 규칙. 그림을 바꾸면 `python3 tools/sync_app_assets.py`로 앱에 복사.
 - 그림은 ChatGPT로 생성(대표님이 붙여넣음). 프롬프트에는 항상 [공통 규칙] 포함:
   밝고 선명한 정통 판타지 게임 UI 화풍 / 완전 투명 배경 PNG / 글자·숫자·로고·워터마크 없음 / 오브젝트 1개 가운데 / 크기 명시.
 - 받은 그림은 여백 자르기 → 크기 맞추기 → `imagequant` 압축 → 게임 화면에서 확인 후 반영.
