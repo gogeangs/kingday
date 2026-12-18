@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:kingday/core/event.dart';
 import 'package:kingday/core/server.dart';
 import 'package:kingday/core/save_store.dart';
 import 'package:kingday/game/controller.dart';
@@ -103,6 +104,9 @@ class FakeSb {
 }
 
 void main() {
+  // 이 시험들은 이벤트 창이 없는 날을 가정함 → 이벤트 시계를 이벤트가 없는 11월로 고정 (12-11 눈꽃제가 시작되며 창이 먼저 떠서 깨졌음)
+  setUp(() => EvClock.skew = DateTime.utc(2026, 11, 20, 3).millisecondsSinceEpoch - DateTime.now().millisecondsSinceEpoch);
+  tearDown(() => EvClock.skew = 0);
   for (final w in [320.0, 390.0]) {
     testWidgets('서버: 시즌 결과 → 우편함 → 닉네임 → 랭킹 → 프로필 · 폭 ${w.toInt()}', (tester) async {
       tester.view.devicePixelRatio = 3;

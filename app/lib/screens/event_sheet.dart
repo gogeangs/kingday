@@ -43,7 +43,13 @@ Future<void> openEventSheet(GameController g, [String? id, String? tab]) async {
     return;
   }
   if (tab != null) _evTab[e.id] = tab;
-  await g.openSheet<void>((c) => ValueListenableBuilder<int>(valueListenable: g.ui, builder: (_, __, ___) => EventSheet(g, c, id: e.id)));
+  g.evSheetN++; // 배경음: 이벤트 곡
+  g.bgmTick();
+  try {
+    await g.openSheet<void>((c) => ValueListenableBuilder<int>(valueListenable: g.ui, builder: (_, __, ___) => EventSheet(g, c, id: e.id)));
+  } finally {
+    g.evSheetN--;
+  }
 }
 
 /// 이야기 창 다음에 바로 이벤트 창 (웹 sceneQ.unshift(() => evSheet(id, tab)))

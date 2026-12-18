@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kingday/core/event.dart';
 import 'package:kingday/core/challenge.dart';
 import 'package:kingday/core/retire.dart';
 import 'package:kingday/core/save_code.dart';
@@ -35,6 +36,9 @@ Map<String, Object> _lateSave() => {
     };
 
 void main() {
+  // 이 시험들은 이벤트 창이 없는 날을 가정함 → 이벤트 시계를 이벤트가 없는 11월로 고정 (12-11 눈꽃제가 시작되며 창이 먼저 떠서 깨졌음)
+  setUp(() => EvClock.skew = DateTime.utc(2026, 11, 20, 3).millisecondsSinceEpoch - DateTime.now().millisecondsSinceEpoch);
+  tearDown(() => EvClock.skew = 0);
   for (final save in ['new', 'late']) {
     for (final w in [320.0, 360.0, 390.0, 430.0]) {
       testWidgets('화면 틀 · ${save == 'new' ? '새 게임' : '후반'} · 폭 ${w.toInt()}', (tester) async {
@@ -437,7 +441,7 @@ void main() {
       expect(find.text('카엘의 수첩'), findsOneWidget);
       expect(find.text('코드 만들기·복사'), findsNothing);
       expect(find.text('닫기'), findsNothing);
-      expect(find.text('켜짐'), findsNWidgets(2));
+      expect(find.text('켜짐'), findsNWidgets(3), reason: '진동·배경음(0.0.13)·효과음');
       await tester.tap(find.byKey(const ValueKey('set-vib')));
       await frames();
       expect(g.state.raw['vib'], false);
