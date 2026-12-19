@@ -1,7 +1,7 @@
 // 웹 버전과 같은 공식·같은 숫자인지 확인하는 테스트.
 //
 // 정답 값(test/fixtures/web_parity.json)은 웹 index.html 의 코드를 Node 에서 그대로 돌려 뽑은 것이다.
-//   node tools/parity/make_fixtures.js
+// 2026-12 웹을 닫으며 그 값을 고정함 — 바꿀 때는 app/README.md 「정답 값」
 // 웹 공식을 바꾸면 위 명령으로 정답 값을 다시 뽑고, Dart 공식도 같이 고쳐 이 테스트를 통과시킨다.
 import 'dart:convert';
 import 'dart:io';

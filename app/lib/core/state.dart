@@ -9,7 +9,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'js.dart';
-import 'web_data.g.dart';
+import 'game_data.dart';
 
 class GameState {
   GameState(this.raw);

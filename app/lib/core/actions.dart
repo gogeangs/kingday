@@ -15,7 +15,7 @@ import 'js.dart';
 import 'rng.dart';
 import 'state.dart';
 import 'village.dart';
-import 'web_data.g.dart';
+import 'game_data.dart';
 
 /// 화면이 해야 할 일 (창 띄우기·알림)
 sealed class ActResult {}

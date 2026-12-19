@@ -10,8 +10,7 @@ on:
       - 'app/**'
       - 'assets/**'
       - 'tools/sync_app_assets.py'
-      - 'tools/parity/**'
-      - 'legacy/web_game.html'
+      - 'odds.html'
       - '.github/workflows/app-build.yml'
   workflow_dispatch:
 
@@ -45,23 +44,6 @@ jobs:
       - name: 버전 기록
         run: flutter --version
 
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-
-      - name: 웹과 같은 데이터·공식인지 확인 (index.html → 앱 데이터 표·정답 값)
-        working-directory: .
-        run: |
-          node tools/parity/gen_dart_data.js --check
-          node tools/parity/make_fixtures.js --check
-          node tools/parity/make_battle_fixtures.js --check
-          node tools/parity/make_action_fixtures.js --check
-          node tools/parity/make_soak_fixtures.js --check
-          node tools/parity/make_mg_fixtures.js --check
-          node tools/parity/make_ny_fixtures.js --check
-          node tools/parity/make_bui_fixtures.js --check
-          node tools/parity/make_pui_fixtures.js --check
-
       - name: 그림 복사 (assets/ → app/assets/game/)
         working-directory: .
         run: |
@@ -79,6 +61,11 @@ jobs:
 
       - name: 패키지 받기
         run: flutter pub get
+
+      # 2026-12 웹 코드 정리: 웹(index.html)과 비교하던 node 검사는 없앰. 데이터 원본은 app/lib/core/game_data.dart,
+      # 정답 값은 test/fixtures 에 고정(아래 「테스트」에서 확인). 확률 안내 페이지는 앱 확률로 만든 것과 같은지 따로 확인.
+      - name: 확률 안내 페이지 = 앱 확률 (odds.html)
+        run: flutter test test/odds_page_test.dart
 
       - name: 아이콘·시작 화면 생성
         run: |
@@ -130,7 +117,7 @@ jobs:
             exit $code
           fi
 
-      - name: 테스트 (웹과 공식 비교 포함)
+      - name: 테스트 (고정한 정답 값 비교 포함)
         run: |
           set +e
           flutter test --reporter expanded > test.log 2>&1

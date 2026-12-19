@@ -10,7 +10,7 @@ import 'dart:math' as math;
 import 'calc.dart';
 import 'data.dart';
 import 'js.dart';
-import 'web_data.g.dart';
+import 'game_data.dart';
 
 const double mapW = 1024, mapH = 1536, fogR = 82, landR = 80;
 

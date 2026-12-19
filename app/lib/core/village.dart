@@ -11,7 +11,7 @@ import 'calc.dart';
 import 'data.dart';
 import 'js.dart';
 import 'rng.dart';
-import 'web_data.g.dart';
+import 'game_data.dart';
 
 /// 일꾼과 잘 맞는 직업 (건물 → 직업)
 final Map<String, String> workJob = wWjob.cast<String, String>();

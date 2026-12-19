@@ -1,5 +1,5 @@
 // 긴 플레이 비교 (QA): 웹과 앱을 같은 규칙으로 수십 분 "자동 플레이"시켜 3분마다 저장 데이터 전체를 비교.
-// 정답 값: node tools/parity/make_soak_fixtures.js  (플레이 규칙은 그 파일 맨 위 설명과 같음)
+// 정답 값: test/fixtures/soak_parity.json (웹 코드로 같은 규칙의 자동 플레이를 돌려 뽑은 값, 2026-12 웹을 닫으며 고정 — app/README.md 「정답 값」)
 import 'dart:convert';
 import 'dart:io';
 

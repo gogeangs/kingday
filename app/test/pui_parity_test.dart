@@ -1,5 +1,5 @@
 // 원정대 화면 개선 A~C (claude/PROTO_PARTY_UI.md · 0.0.12): 추천 편성 전투력·출전 바꾸기·「곧 만날 동료」 순서·만난 동료 수가
-// 웹과 같은 값인지. 정답 값: node tools/parity/make_pui_fixtures.js
+// 웹과 같은 값인지. 정답 값: test/fixtures/pui_parity.json (2026-12 웹을 닫으며 고정 — app/README.md 「정답 값」)
 import 'dart:convert';
 import 'dart:io';
 

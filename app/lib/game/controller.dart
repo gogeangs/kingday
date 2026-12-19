@@ -35,7 +35,7 @@ import '../core/save_store.dart';
 import '../core/server.dart';
 import '../core/state.dart';
 import '../core/village.dart';
-import '../core/web_data.g.dart' show wEnding2, wP2free, wRankimg;
+import '../core/game_data.dart' show wEnding2, wP2free, wRankimg;
 import '../core/worldmap.dart';
 import '../screens/attend_sheet.dart';
 import '../screens/battle_ui.dart';

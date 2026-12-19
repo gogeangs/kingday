@@ -110,7 +110,7 @@ const List<DunDef> duns = [
 ];
 DunDef dunDef(String k) => duns.firstWhere((d) => d.k == k);
 
-/// 별 기준·마물 수·간격·체력·공격 배수는 tools/challenge_sim.py 로 조정 (웹 DUN_STAR·DUNB 와 같음)
+/// 별 기준·마물 수·간격·체력·공격 배수 (웹 DUN_STAR·DUNB 에서 옮김 — 맞출 때 쓰던 tools/challenge_sim.py 는 2026-12 웹 정리로 지움)
 const int dunT = 180, dunTk = 2;
 const List<int> dunStars = [30, 60, 95];
 const List<num> dunRate = [0, .4, .7, 1];

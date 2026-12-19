@@ -1,5 +1,7 @@
-// 자동 생성 파일 — 직접 고치지 마세요.
-// 원본: index.html (웹 버전). 다시 만들기: node tools/parity/gen_dart_data.js
+// 게임 데이터 표 — 원본 파일(손으로 고침).
+// 2026-12 웹 게임을 닫으며 웹 코드(index.html)에서 옮겨 온 값을 그대로 둔 것이고, 이제는 이 파일이 원본이다.
+// 이름의 w(웹) 머리글자는 옮겨 온 흔적이라 그대로 둠. 숫자를 바꾸면 시험 정답 값(test/fixtures)과
+// 확률 안내 페이지(odds.html)도 같이 바뀔 수 있으니 app/README.md 「정답 값」을 볼 것.
 // ignore_for_file: constant_identifier_names, lines_longer_than_80_chars, unnecessary_const
 
 const wSlots = [

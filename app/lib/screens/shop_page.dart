@@ -11,7 +11,7 @@ import '../core/calc.dart';
 import '../core/data.dart';
 import '../core/fmt.dart';
 import '../core/js.dart';
-import '../core/web_data.g.dart';
+import '../core/game_data.dart';
 import '../game/controller.dart';
 import '../ui/game_widgets.dart';
 import '../ui/theme.dart';

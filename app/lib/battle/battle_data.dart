@@ -1,10 +1,10 @@
-/// 전투 그림·몬스터 표 (웹 「이미지 에셋」 구역). 값은 web_data.g.dart 에서 자동으로 옮겨 온 것.
+/// 전투 그림·몬스터 표 (웹 「이미지 에셋」 구역). 값은 game_data.dart (원본 데이터 표).
 library;
 
 import 'dart:ui' as ui;
 
 import '../core/event.dart';
-import '../core/web_data.g.dart';
+import '../core/game_data.dart';
 
 Map<String, dynamic> _m(Object? v) => (v as Map).cast<String, dynamic>();
 num _n(Object? v) => v as num;

@@ -18,7 +18,7 @@ import 'retire.dart';
 import 'rng.dart';
 import 'state.dart';
 import 'village.dart';
-import 'web_data.g.dart';
+import 'game_data.dart';
 
 /// 공격·체력·공속·치명
 class Stats {

@@ -1,16 +1,16 @@
 /// 미니게임 「선물 배달」 (docs/content/EVENT_SNOW.md 3-9) — 웹 index.html 의 MGC·mgRng·mgNew·mgHouse·mgFill·mgStep 을 그대로 옮긴 것.
 ///
 /// 고정 시간 단위(1/60초)로만 움직여서, 화면이 몇 번 그려지든 같은 판 번호(seed)·같은 누름이면 같은 점수.
-/// 웹과 같은 점수인지는 test/minigame_parity_test.dart 가 tools/parity/make_mg_fixtures.js 의 정답과 비교한다.
+/// 웹과 같은 점수인지는 test/minigame_parity_test.dart 가 고정한 정답 값(test/fixtures/mg_parity.json)과 비교한다.
 library;
 
 import 'dart:math' as math;
 
 import 'js.dart';
 import 'rng.dart';
-import 'web_data.g.dart';
+import 'game_data.dart';
 
-/// 웹 MGC (값은 web_data.g.dart 의 wMgc)
+/// 웹 MGC (값은 game_data.dart 의 wMgc)
 class Mgc {
   static final num W = asNum(wMgc['W']), H = asNum(wMgc['H']), T = asNum(wMgc['T']), dt = asNum(wMgc['dt']);
   static final num sledX = asNum(wMgc['sledX']), sledY = asNum(wMgc['sledY']), dropY = asNum(wMgc['dropY']), ground = asNum(wMgc['ground']);

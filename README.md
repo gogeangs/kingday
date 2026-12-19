@@ -1,24 +1,20 @@
 # 왕이 되는 그날까지
 
-은퇴만 꿈꾸는 농부 카엘이 밭에서 성검을 뽑는 바람에, 마족에게 빼앗긴 세계를 한 칸씩 되찾다가 결국 왕이 되는 자동사냥 방치형 웹게임입니다.
+은퇴만 꿈꾸는 농부 카엘이 밭에서 성검을 뽑는 바람에, 마족에게 빼앗긴 세계를 한 칸씩 되찾다가 결국 왕이 되는 자동사냥 방치형 게임입니다.
+
+> **웹 게임은 2026-12 문을 닫았고, 원본은 앱(`app/`, Flutter)입니다.** 안드로이드·아이폰 앱으로만 서비스합니다.
+> 마지막 웹 게임 코드는 git 기록(커밋 `5c3f50c` 등)에만 남아 있고, 웹 코드에서 옮겨 온 데이터·시험 정답 값은 이제 앱 쪽이 원본입니다(`app/README.md`).
 
 ## 실행하기
 
-설치할 것이 없습니다. `index.html`을 브라우저로 열면 바로 플레이할 수 있어요.
-
-```bash
-# 로컬 서버로 열고 싶다면
-python3 -m http.server 8000
-# 브라우저에서 http://localhost:8000 접속
-```
-
-저장은 브라우저의 localStorage(`acorn-idle-v1` 키)에 됩니다. 처음부터 다시 하려면 개발자 도구에서 이 키를 지우세요.
+앱 빌드·실행은 `app/README.md`를 보세요. 저장소 맨 위 `index.html`은 게임이 아니라 **앱 안내 페이지**(스토어 바로 가기)입니다.
 
 ## 파일 구성
 
 | 파일 | 내용 |
 | --- | --- |
-| `index.html` | 게임 전체(HTML, CSS, JavaScript 한 파일). 그래픽은 모두 Canvas 코드로 그립니다 |
+| `app/` | 게임 앱(Flutter + Flame). 데이터 표 원본은 `app/lib/core/game_data.dart` |
+| `index.html` · `privacy.html` · `terms.html` · `support.html` · `odds.html` 등 | 웹 안내 페이지(앱 안내·방침·약관·고객 지원·확률 안내). `odds.html`은 앱 시험(`app/test/odds_page_test.dart`)으로 만들고 확인 |
 | `docs/DESIGN_BRIEF.md` | 디자인 작업 의뢰서. 캐릭터, 몬스터, 배경, UI 디자인 요청 사항 |
 | `docs/GAME_DESIGN.md` | 세계관, 줄거리, 인물, 시스템 기획 요약 |
 | `docs/ART_ASSET_HANDOFF.md` | ChatGPT 아트 인계 문서와 에셋 검수 기준 |
@@ -31,7 +27,6 @@ python3 -m http.server 8000
 | `tools/extract_village.py` | 마을 배경·건물 원본 → 배경 JPG, 512x512 건물 정리 |
 | `tools/extract_mapnodes.py` | 지도 노드 원본 → 256x256 정리 |
 | `tools/extract_relics.py` | 성유물 아이콘 원본 → 256x256 정리 |
-| `tools/balance_sim.py` | 밸런스 시뮬레이션: 처음부터 자동 진행해 영지별 걸린 시간 측정 (`BAL` 값 덮어쓰기 가능) |
 | `tools/extract_skill_fx.py` | 스킬 효과 시트 → 4프레임 시트 |
 | `tools/extract_ui.py` | UI 시트 → 개별 아이콘 PNG 변환 도구 |
 | `assets/ui/` | 게임에 실제로 쓰는 UI 아이콘과 로고 |
@@ -73,8 +68,8 @@ python3 -m http.server 8000
 
 1. 동작 시트를 `art/source/<id>_motion_concept.png`에 넣습니다. 진짜 투명 배경이어야 하고, 1줄 대기 4 / 2줄 걷기 6 / 3줄 공격 4 / 4줄 피격 2, 오른쪽을 보는 측면이어야 합니다.
 2. `python3 tools/extract_sprites.py art/source/<id>_motion_concept.png <id>` 를 실행합니다. (`pip install pillow numpy scipy` 필요)
-몬스터는 끝에 `--monster`를 붙입니다 (1줄 이동 4 / 2줄 공격 4 / 3줄 피격 2, 왼쪽을 봄). 그리고 `index.html`의 `MON_SPRITES`에 지역 번호와 시트 이름을 추가합니다.
-3. `index.html`의 `SPRITES`에 `<id>:{idle:4,walk:6,attack:4,hit:2,h:키}` 한 줄을 추가합니다.
+몬스터는 끝에 `--monster`를 붙입니다 (1줄 이동 4 / 2줄 공격 4 / 3줄 피격 2, 왼쪽을 봄). 그리고 앱 데이터 표 `app/lib/core/game_data.dart`의 몬스터 표(`wMonSprites` 등)에 지역 번호와 시트 이름을 추가합니다.
+3. 같은 파일의 스프라이트 표(`wSprites` 등)에 동작별 프레임 수·키를 한 줄 추가하고, `python3 tools/sync_app_assets.py`로 앱에 그림을 복사합니다.
 
 ## 화면 구성
 
@@ -91,21 +86,8 @@ python3 -m http.server 8000
 - 영지 50곳 탈환 지도, 칭호 승급
 - 은퇴하기(환생), 방치 보상
 
-## 코드 지도 (index.html)
+## 서비스 워커 (`sw.js`)
 
-| 구역 주석 | 내용 |
-| --- | --- |
-| `/* ---------- 데이터 ---------- */` | 지역, 동료, 건물, 작물, 이벤트 대사 등 모든 콘텐츠 데이터 |
-| `/* ---------- 능력치 ---------- */` | 전투력, 몬스터 체력, 보상 공식 |
-| `/* ---------- 전투 ---------- */` | 자동 전투 로직 |
-| `/* ---------- 그리기 ---------- */` | 캐릭터(`drawKael`, `drawBron` 등), 몬스터(`drawMon`), 배경(`drawBg`) |
-| `/* ---------- 이미지 에셋 ---------- */` | 스프라이트 목록(`SPRITES`), 불러오기, 동작별 프레임 선택 |
-| `/* ---------- 마을 풍경 ---------- */` | 마을 화면 그리기 |
-| `/* ---------- 영지 지도 ---------- */` | 탈환 지도 그리기 |
-
-## 오프라인 실행 (서비스 워커)
-
-- `sw.js`가 게임 파일과 그림을 휴대폰에 저장해 두어, 한 번 연 뒤에는 인터넷 없이도 실행됩니다.
-- 게임 화면(index.html)은 인터넷이 되면 항상 최신을 받고, 그림은 바뀐 파일만 새로 받습니다.
-- **index.html이나 그림을 바꾼 뒤에는 커밋 전에 꼭 실행하세요:** `python3 tools/build_sw.py`
+- 웹 게임을 닫으면서, 예전에 웹 게임을 설치해 둔 휴대폰의 서비스 워커를 스스로 지우는 파일만 남겼습니다. 고치지 마세요.
+- 예전 `tools/build_sw.py`(그림을 바꿀 때마다 sw.js 다시 만들기)는 2026-12 지웠습니다. 그림을 바꿔도 따로 할 일이 없습니다.
 - 글꼴(`assets/fonts/`)은 Hahmlet·IBM Plex Sans KR을 한글 2,350자 + 게임 글자로 줄인 것입니다 (OFL).

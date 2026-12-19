@@ -1,5 +1,5 @@
 // 누르면 일어나는 일(상자·10연속·단련·레벨업·별·편성·대장간)이 웹과 같은지 확인.
-// 정답 값: node tools/parity/make_action_fixtures.js (웹 코드를 같은 난수로 실행)
+// 정답 값: test/fixtures/action_parity.json (웹 코드를 같은 난수로 실행해 뽑은 값, 2026-12 웹을 닫으며 고정 — app/README.md 「정답 값」)
 import 'dart:convert';
 import 'dart:io';
 

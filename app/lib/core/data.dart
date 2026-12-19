@@ -1,12 +1,12 @@
-/// 게임 데이터 표 (웹 index.html 「데이터」 구역과 같은 내용).
+/// 게임 데이터 표 (옛 웹 index.html 「데이터」 구역에서 옮겨 온 내용).
 ///
-/// 값 자체는 [web_data.g.dart] 에 웹에서 자동으로 옮겨 온 것을 쓰고,
+/// 값 자체는 원본 데이터 표 [game_data.dart] 에 있고,
 /// 여기서는 앱 코드가 쓰기 편하게 이름 붙인 형태로 감싼다.
 library;
 
-import 'web_data.g.dart';
+import 'game_data.dart';
 
-export 'web_data.g.dart' show wSaveKey;
+export 'game_data.dart' show wSaveKey;
 
 num _n(Object? v) => v as num;
 List<String> _ss(Object? v) => (v as List).cast<String>();
